@@ -26,7 +26,7 @@ const PHASES = [
   { n: 1, title: 'Pilot', body: 'A tiny world, state-vector frames. Gate: beat the co-occurrence control, and measure variance.', status: 'done' },
   { n: 2, title: 'Literature and novelty check', body: 'Gate: the design is confirmed as novel, or adjusted. It was adjusted: see below.', status: 'done' },
   { n: 3, title: 'World, streams and pre-registration', body: 'First, grid-video frames run through the whole method (see below). Then switchable symmetries and near-symmetries, every control, and the predictions published before the main runs.', status: 'now' },
-  { n: 4, title: 'Train and align', body: 'The method frozen on the cipher control and checked on a calibration world, then the main conditions, at least 10 independent pairs each.', status: 'later' },
+  { n: 4, title: 'Train and align', body: 'The method frozen after tuning on worlds derived from the pilot, and checked on a calibration world. Then the main conditions, in new worlds, at least 10 independent pairs each.', status: 'later' },
   { n: 5, title: 'Sweeps and write-up', body: 'Break symmetries one at a time; vary how far the two worlds differ. Publish everything, nulls included.', status: 'later' },
 ]
 
@@ -43,7 +43,7 @@ const HYPOTHESES = [
     claim: 'The two models can be aligned with no paired data',
     status: 'Pilot gate met',
     tone: 'good',
-    note: `${pct(avg('method'))} of held-out sentences right on average, against ${pct(avg('baseline'))} for the co-occurrence control. The scrambled-world control isn’t built yet. With nothing hand-written and no hints, the search now finds the true reading from lists of facts: 68% of frames exactly right on a pair used to develop the method, and 63% and 64% on two fresh pairs, each run once with the method frozen. On grid video the search chose the true reading on a fresh pair too, but decoded only 13% of frames exactly; making grid video as good is the current work.`,
+    note: `${pct(avg('method'))} of held-out sentences right on average, against ${pct(avg('baseline'))} for the co-occurrence control. The scrambled-world control isn’t built yet. With nothing hand-written and no hints, the search now finds the true reading from lists of facts: 68% of frames exactly right on a pair used to develop the method, and 63% and 64% on two fresh pairs, each run once with the method frozen. On grid video, given the true reading, the method now decodes 79% and 44–51% of sentences exactly on its two development pairs; a frozen search on a fresh pair comes next.`,
   },
   {
     id: 'H3',
@@ -219,7 +219,7 @@ function HowItWorks() {
           <Fig
             n={3}
             title="Two models, each trained only on its own stream"
-            caption="Both are small transformers trained from scratch, with no pretrained weights and no shared data. The reader predicts the next word, and also compresses each sentence into a 64-number summary that must predict what comes next. The watcher predicts the whole next frame. The next section opens both up."
+            caption="Both are small transformers trained from scratch, with no pretrained weights and no shared data. The reader predicts the next word, and also compresses each sentence into a 64-number summary that must predict what comes next. The watcher predicts the whole next frame; on grid video, frames redrawn from the facts found in them (see grid video, below). The next section opens both up."
           >
             <div className="models">
               <div className="model model--lang">
@@ -239,13 +239,14 @@ function HowItWorks() {
           <Fig
             n={4}
             title="Decipherment: read the text as a code for hidden frames"
-            caption="The frame model proposes how the world could unfold. The sentences, and the language model’s summary of each, weigh up those proposals. The fit then learns how each kind of fact is put into words. A matching says which word is which agent, object and place. Each candidate matching is fitted, and the one that best explains sentences held back from the fit is kept. No labels, no dictionary and no paired examples are used."
+            caption="The frame model proposes how the world could unfold. The sentences, and the language model’s summary of each, weigh up those proposals. Objects, which can lie unseen for a long time between being dropped and picked up, are then followed exactly: every place each object could be is weighed at every sentence, using later sentences as well as earlier ones. The fit then learns how each kind of fact is put into words. A matching says which word is which agent, object and place. Each candidate matching is fitted, and the one that best explains sentences held back from the fit is kept. No labels, no dictionary and no paired examples are used."
           >
             <ol className="cycle">
               <li><span className="cycle__n">1</span><span><strong>Propose.</strong> The frame model suggests possible histories of frames.</span></li>
               <li><span className="cycle__n">2</span><span><strong>Weigh.</strong> Each history is scored by how well it explains the words and the language model’s summaries.</span></li>
-              <li><span className="cycle__n">3</span><span><strong>Learn.</strong> Refit how each kind of fact is expressed, and repeat.</span></li>
-              <li><span className="cycle__n">4</span><span><strong>Choose.</strong> Of the candidate matchings, keep the one that best explains held-back sentences.</span></li>
+              <li><span className="cycle__n">3</span><span><strong>Follow objects.</strong> Given the rest of each moment, follow every object exactly, through every place it could be.</span></li>
+              <li><span className="cycle__n">4</span><span><strong>Learn.</strong> Refit how each kind of fact is expressed, and repeat.</span></li>
+              <li><span className="cycle__n">5</span><span><strong>Choose.</strong> Of the candidate matchings, keep the one that best explains held-back sentences.</span></li>
             </ol>
           </Fig>
         </div>
@@ -399,11 +400,12 @@ function GridVideo() {
       <div className="container stack-48">
         <div className="section-head section-head--wide">
           <Eyebrow tone="amber">Phase 3 · under way</Eyebrow>
-          <h2 className="h2 h2--lg">The full search: the truth found, and the confusions H3 predicts.</h2>
+          <h2 className="h2 h2--lg">Grid video catches up: 79% of sentences exactly right, given the true reading.</h2>
           <p className="lede">
-            The proposal’s main condition shows the watcher pictures, not lists of facts. With nothing hand-written and
-            no hints, the full search now finds the true reading from lists of facts, and gets the places and hunger
-            right on grid video. What it still confuses are things the world itself barely tells apart.
+            The proposal’s main condition shows the watcher pictures, not lists of facts. From lists of facts, the full
+            search already finds the true reading with no hints. On grid video, three changes this week took decoding
+            under the true reading from at best 25% to 79% and 44–51% of sentences exactly right on the two pairs
+            used to develop the method. Next, the search has to find that reading itself, on a pair it has never seen.
           </p>
         </div>
         <div className="grid-video">
@@ -412,8 +414,10 @@ function GridVideo() {
             <p className="fig__caption">
               What the watcher sees: six real consecutive frames from a held-out episode of grid pair 0, 240 yes/no
               values each. Each place is a patch of cells, and where in its patch a thing sits is random. A carried
-              object shares its carrier’s cell. Names, colours, place labels and captions are added for you; the
-              frame model sees only cells. This pair’s language names the twins Mudud and Dezod.
+              object shares its carrier’s cell. Before its frame model is trained, the method redraws each frame from
+              the facts it finds in it, with each thing in a fixed cell of its place. Names, colours, place labels and
+              captions are added for you; the frame model sees only cells. This pair’s language names the twins Mudud
+              and Dezod.
             </p>
           </div>
           <div className="takeaways">
@@ -437,28 +441,39 @@ function GridVideo() {
             <div className="takeaway-item">
               <span className="status status--good">Works</span>
               <p>
-                <strong className="ink">Hunger, learned with no pairing.</strong> Fitted from its own guesses, the
-                method never learned to read hunger: “no effect” was a trap it couldn’t climb out of. A new step
-                restarts facts that have no effect along the patterns left unexplained, and keeps a restart only if it
-                fits better. Both twins’ hunger is now read 94–97% of the time.
+                <strong className="ink">One drawing per moment.</strong> Where a thing sits in its patch is random, so
+                one moment of the world had about seven different drawings, and the method’s guesses were spread over
+                drawings instead of moments. Each frame is now redrawn from the facts the method finds in it, with
+                every fact checked unchanged. On the first development pair, 25% of sentences right became 44%.
               </p>
             </div>
             <div className="takeaway-item">
-              <span className="status status--good">Better</span>
+              <span className="status status--good">Works</span>
               <p>
-                <strong className="ink">The truth among the finalists.</strong> Found by the search itself, the true
-                reading gets 43% of frames exactly right, up from about 15–20% a week ago, and the places 97%. A
-                search now takes 4 hours instead of 8.
+                <strong className="ink">One step, told in several sentences.</strong> The language reports a step of
+                the world in parts, such as a twin going to the river and then being hungry, and the change behind
+                “hungry” had already shown with the first sentence. Letting a sentence report the latest step’s
+                changes took the first pair to 71%.
+              </p>
+            </div>
+            <div className="takeaway-item">
+              <span className="status status--good">Works</span>
+              <p>
+                <strong className="ink">Objects, followed exactly.</strong> The method read each episode forwards and
+                considered only what its frame model suggested, so when a twin put the stone down it often had the
+                other twin take it. Weighing every place each object could be, at every sentence and using later
+                sentences too, lifts the two pairs to 79% and 44–51% (the higher figure with two further settings that
+                don’t yet suit both pairs). Lists of facts reached 63–68% in full searches, so grid video is no
+                longer far behind, though those figures aren’t given the true reading.
               </p>
             </div>
             <div className="takeaway-item">
               <span className="status status--warn">Not yet</span>
               <p>
-                <strong className="ink">Choosing and decoding, not yet both.</strong> On one pair the search
-                picked a reading with the stone and apple words swapped (32% exactly right once that swap is allowed
-                for). On a fresh pair it chose the true reading, but that fit read hunger poorly and got only 13%
-                right. The watcher’s learned model of the video turns out to be as good as the lists-of-facts one, so
-                the gap is in how the two are aligned, and that is what we are working on.
+                <strong className="ink">The search, on a fresh pair.</strong> Every grid number above is given the true
+                reading of the words, on the pairs used to develop the method. On the second, one twin’s hunger and the
+                glass are still read poorly. Then the full search, with the method frozen, runs once on a pair it has
+                never seen.
               </p>
             </div>
             <div className="takeaway-item">
@@ -526,11 +541,11 @@ function Next() {
           <Eyebrow tone="amber">Open issues carried forward</Eyebrow>
           <ul className="plain-list">
             <li>On grid video the search’s final choice swaps object words that the world barely tells apart (entry 85). Whether noise or a bias settles such near-ties needs more pairs.</li>
-            <li>Confirmed on two fresh pairs from lists of facts (entry 87). On grid video the truth was chosen on a fresh pair, but decoded poorly (entry 88); the gap is in the alignment, not the watcher (entry 89).</li>
+            <li>Confirmed on two fresh pairs from lists of facts (entry 87). On grid video, given the true reading, decoding now reaches 79% and 44–51% on the two development pairs (entries 99-107); the search still has to choose the reading itself, on a fresh pair.</li>
             <li>The pairs used to develop the method can’t confirm it. Once it is frozen, it runs once on fresh pairs, as the pilot’s did.</li>
             <li>Still to build in this phase: the cipher control, the calibration world, the scrambled world, the grammar-only control and the symmetry-free world.</li>
             <li>A richer world, to give the trained frame model room to show what it adds.</li>
-            <li>Done: every order of the twins is searched; both observation formats sort their units into kinds from their own statistics; hunger is learned on grid video without marking who acted; a search runs twice as fast with exactly the same results (entries 58-85).</li>
+            <li>Done: every order of the twins is searched; both observation formats sort their units into kinds from their own statistics; hunger is learned on grid video without marking who acted; a search runs twice as fast with exactly the same results (entries 58-85); grid frames are redrawn from their facts, sentences may report the latest step, and objects are followed exactly (entries 99-107).</li>
           </ul>
         </div>
       </div>
