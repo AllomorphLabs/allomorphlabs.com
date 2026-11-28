@@ -148,8 +148,8 @@ function FrameModel() {
         />
       </ol>
       <figcaption className="arch__caption">
-        Decipherment uses this model to propose how the world could unfold, and to score how likely each proposed
-        history is.
+        Decipherment uses this model to propose how the world could unfold, to score how likely each proposed
+        history is, and to weigh each change an object could make when it follows the objects exactly.
       </figcaption>
     </figure>
   )

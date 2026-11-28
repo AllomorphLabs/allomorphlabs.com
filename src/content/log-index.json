@@ -468,5 +468,70 @@
   "n": 94,
   "title": "Change of direction: the particle filter may be starved of rare events, so weigh single appearance changes exactly",
   "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 95,
+  "title": "Word tables fitted to the true grid frames decode as well as state vectors, but the method's own score rates its wrong fits higher: the word model doesn't fit how the language tells one world step in several sentences",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 96,
+  "title": "Started from the true-frame model, the method's own fit ends with its best score on grid pair 1 and decodes 54% of frames exactly: the objective is broadly sound, and the failures are in the search",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 97,
+  "title": "Two ways to stop the summary model locking in the fit's early guesses",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 98,
+  "title": "Four times the particles: a better fit early, a worse one in the end",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 99,
+  "title": "Grid video redrawn from the facts found in each frame, so each world state has one drawing",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 100,
+  "title": "On the redrawn frames, retrying every appearance in the split moves fixes the stuck hunger: 50% exact on pair 1, and the frozen search goes to fresh pair 2",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 101,
+  "title": "On fresh pair 2 the redrawn frames decode 12% under the true matching; swapping in a summary model fitted to the true frames gives 72-84% on both pairs, so the summary model is what fails",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 102,
+  "title": "The method's own fit prefers the true-frame summary model on both grid pairs, but three ways of reaching it fail",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 103,
+  "title": "On the redrawn frames, letting a sentence report the most recent move's changes lifts pair 1 to 71% exact and pair 2 to 31%",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 104,
+  "title": "Pair 2's last errors (one agent's hunger, the stone) are systematic, and sit in the summary model",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 105,
+  "title": "Weighing every appearance change from the start fixes pair 2's hunger; its stone stays muddled, and no quick fix reaches it",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 106,
+  "title": "Exact inference for each object, given the rest of the decoded frame, fixes most of the stone: pair 1 79% exact, pair 2 44-48%",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 107,
+  "title": "Exact object inference becomes a method option, and the experiment code leaves `runs/`",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
  }
 ]
