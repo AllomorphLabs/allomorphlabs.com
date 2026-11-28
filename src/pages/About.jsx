@@ -82,6 +82,11 @@ export default function About() {
               from building software, not from academia. That’s part of why everything is done in the open: the
               predictions, the experiments and the failures are all published, so anyone can check the work.
             </p>
+            <p className="small">
+              ORCID <a href="https://orcid.org/0009-0000-9486-2338">0009-0000-9486-2338</a> ·{' '}
+              <a href="https://github.com/AllomorphLabsShane">GitHub</a> ·{' '}
+              <a href="https://www.linkedin.com/in/shane-armstrong-28b15514a">LinkedIn</a>
+            </p>
           </div>
         </div>
       </section>
