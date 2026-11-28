@@ -43,7 +43,7 @@ const HYPOTHESES = [
     claim: 'The two models can be aligned with no paired data',
     status: 'Pilot gate met',
     tone: 'good',
-    note: `${pct(avg('method'))} of held-out sentences right on average, against ${pct(avg('baseline'))} for the co-occurrence control. The scrambled-world control isn’t built yet. With nothing hand-written and no hints, the search now finds the true reading from lists of facts: 68% of frames exactly right on a pair used to develop the method, and 63% and 64% on two fresh pairs, each run once with the method frozen. On grid video, given the true reading, the method now decodes 79% and 44–51% of sentences exactly on its two development pairs; a frozen search on a fresh pair comes next.`,
+    note: `${pct(avg('method'))} of held-out sentences right on average, against ${pct(avg('baseline'))} for the co-occurrence control. The scrambled-world control isn’t built yet. With nothing hand-written and no hints, the search now finds the true reading from lists of facts: 68% of frames exactly right on a pair used to develop the method, and 63% and 64% on two fresh pairs, each run once with the method frozen. On grid video, given the true reading, the method now decodes 86% and 83% of sentences exactly on its two development pairs; a frozen search on a fresh pair is running.`,
   },
   {
     id: 'H3',
@@ -400,12 +400,13 @@ function GridVideo() {
       <div className="container stack-48">
         <div className="section-head section-head--wide">
           <Eyebrow tone="amber">Phase 3 · under way</Eyebrow>
-          <h2 className="h2 h2--lg">Grid video catches up: 79% of sentences exactly right, given the true reading.</h2>
+          <h2 className="h2 h2--lg">Grid video catches up: 83–86% of sentences exactly right, given the true reading.</h2>
           <p className="lede">
             The proposal’s main condition shows the watcher pictures, not lists of facts. From lists of facts, the full
             search already finds the true reading with no hints. On grid video, three changes this week took decoding
-            under the true reading from at best 25% to 79% and 44–51% of sentences exactly right on the two pairs
-            used to develop the method. Next, the search has to find that reading itself, on a pair it has never seen.
+            under the true reading from at best 25% to 86% and 83% of sentences exactly right on the two pairs
+            used to develop the method. The method is now frozen, and its full search is running once on a pair it has
+            never seen.
           </p>
         </div>
         <div className="grid-video">
@@ -462,18 +463,27 @@ function GridVideo() {
                 <strong className="ink">Objects, followed exactly.</strong> The method read each episode forwards and
                 considered only what its frame model suggested, so when a twin put the stone down it often had the
                 other twin take it. Weighing every place each object could be, at every sentence and using later
-                sentences too, lifts the two pairs to 79% and 44–51% (the higher figure with two further settings that
-                don’t yet suit both pairs). Lists of facts reached 63–68% in full searches, so grid video is no
-                longer far behind, though those figures aren’t given the true reading.
+                sentences too, and letting the language model’s summaries count for less there, so they can’t
+                overrule what the world allows, lifts the two pairs to 86% and 62%.
               </p>
             </div>
             <div className="takeaway-item">
-              <span className="status status--warn">Not yet</span>
+              <span className="status status--good">Works</span>
+              <p>
+                <strong className="ink">Several fits, chosen without the truth.</strong> Two more settings help one
+                pair and hurt the other: weighing a twin’s change of appearance exactly, and learning from the
+                objects’ exact histories. Which suits a pair depends on where a fit happens to settle. So each
+                candidate reading is fitted four ways, and the method keeps the fit its own score prefers. On both
+                pairs that is the better one: 86% and 83% of sentences exactly right.
+              </p>
+            </div>
+            <div className="takeaway-item">
+              <span className="status status--warn">Running</span>
               <p>
                 <strong className="ink">The search, on a fresh pair.</strong> Every grid number above is given the true
-                reading of the words, on the pairs used to develop the method. On the second, one twin’s hunger and the
-                glass are still read poorly. Then the full search, with the method frozen, runs once on a pair it has
-                never seen.
+                reading of the words, on the pairs used to develop the method, so none of it is a confirmation. With
+                the method frozen, the full search now runs once on a pair it has never seen: it has to find the
+                true reading itself, then decode it.
               </p>
             </div>
             <div className="takeaway-item">
@@ -541,7 +551,7 @@ function Next() {
           <Eyebrow tone="amber">Open issues carried forward</Eyebrow>
           <ul className="plain-list">
             <li>On grid video the search’s final choice swaps object words that the world barely tells apart (entry 85). Whether noise or a bias settles such near-ties needs more pairs.</li>
-            <li>Confirmed on two fresh pairs from lists of facts (entry 87). On grid video, given the true reading, decoding now reaches 79% and 44–51% on the two development pairs (entries 99-107); the search still has to choose the reading itself, on a fresh pair.</li>
+            <li>Confirmed on two fresh pairs from lists of facts (entry 87). On grid video, given the true reading, decoding now reaches 86% and 83% on the two development pairs (entries 99-112); a frozen search on a fresh pair is running, to show whether the search chooses that reading itself.</li>
             <li>The pairs used to develop the method can’t confirm it. Once it is frozen, it runs once on fresh pairs, as the pilot’s did.</li>
             <li>Still to build in this phase: the cipher control, the calibration world, the scrambled world, the grammar-only control and the symmetry-free world.</li>
             <li>A richer world, to give the trained frame model room to show what it adds.</li>
