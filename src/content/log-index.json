@@ -533,5 +533,30 @@
   "n": 107,
   "title": "Exact object inference becomes a method option, and the experiment code leaves `runs/`",
   "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 108,
+  "title": "The glass's errors are its broken place, set by the summary model; inside exact object inference, a quarter weight on the summaries lifts pair 1 to 83% and pair 2 to 48%",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 109,
+  "title": "Edit proposals for the agents only fix pair 2's hunger but break pair 1; the method's own score picks the better fit on each, so finalists are fitted both ways",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 110,
+  "title": "The summaries' weight inside exact object inference peaks at about 0.1: pair 1 86%, pair 2 62%",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 111,
+  "title": "Training on exact object histories at a 0.1 summary weight fixes pair 2's stone: pair 2 83%, and the selection score keeps each pair's better fit",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+ },
+ {
+  "n": 112,
+  "title": "The grid method is frozen and runs once on fresh grid pair 3",
+  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
  }
 ]
