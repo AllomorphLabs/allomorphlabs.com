@@ -3,6 +3,7 @@ import { FrameCells } from '../components/FrameCells.jsx'
 import { ResultsChart, VarianceChart } from '../components/Charts.jsx'
 import TwinsDemo from '../components/TwinsDemo.jsx'
 import ModelDiagrams from '../components/ModelDiagrams.jsx'
+import Standing, { FitChoice } from '../components/Standing.jsx'
 import GridClip from '../components/GridClip.jsx'
 import { WorldMap } from '../components/WorldMap.jsx'
 import { pathOrder } from '../site/world.js'
@@ -485,7 +486,7 @@ function GridVideo() {
                 once on a pair it had never seen. Of six candidate readings it chose the true one, by a clear
                 margin, with one difference: it named the twins the other way round, which nothing in either stream
                 can settle. Allowing for that, 80.5% of sentences were decoded exactly right, against 63–68% from
-                lists of facts. A second fresh pair runs next.
+                lists of facts. A second fresh pair is running now.
               </p>
             </div>
             <div className="takeaway-item">
@@ -506,6 +507,7 @@ function GridVideo() {
             </a>
           </div>
         </div>
+        <FitChoice />
       </div>
     </section>
   )
@@ -607,6 +609,7 @@ export default function Project() {
       <Lessons />
       <Hypotheses />
       <GridVideo />
+      <Standing />
       <Next />
       <Documents />
     </>
