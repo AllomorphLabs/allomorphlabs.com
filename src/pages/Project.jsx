@@ -43,7 +43,7 @@ const HYPOTHESES = [
     claim: 'The two models can be aligned with no paired data',
     status: 'Pilot gate met',
     tone: 'good',
-    note: `${pct(avg('method'))} of held-out sentences right on average, against ${pct(avg('baseline'))} for the co-occurrence control. The scrambled-world control isn’t built yet. With nothing hand-written and no hints, the search now finds the true reading from lists of facts: 68% of frames exactly right on a pair used to develop the method, and 63% and 64% on two fresh pairs, each run once with the method frozen. On grid video, given the true reading, the method now decodes 86% and 83% of sentences exactly on its two development pairs; a frozen search on a fresh pair is running.`,
+    note: `${pct(avg('method'))} of held-out sentences right on average, against ${pct(avg('baseline'))} for the co-occurrence control. The scrambled-world control isn’t built yet. With nothing hand-written and no hints, the search now finds the true reading from lists of facts: 68% of frames exactly right on a pair used to develop the method, and 63% and 64% on two fresh pairs, each run once with the method frozen. On grid video, the frozen search found the true reading on a fresh pair and decoded 80.5% of sentences exactly, up to the twins’ order.`,
   },
   {
     id: 'H3',
@@ -400,13 +400,13 @@ function GridVideo() {
       <div className="container stack-48">
         <div className="section-head section-head--wide">
           <Eyebrow tone="amber">Phase 3 · under way</Eyebrow>
-          <h2 className="h2 h2--lg">Grid video catches up: 83–86% of sentences exactly right, given the true reading.</h2>
+          <h2 className="h2 h2--lg">Grid video, on a pair it had never seen: 80.5% of sentences exactly right.</h2>
           <p className="lede">
             The proposal’s main condition shows the watcher pictures, not lists of facts. From lists of facts, the full
             search already finds the true reading with no hints. On grid video, three changes this week took decoding
             under the true reading from at best 25% to 86% and 83% of sentences exactly right on the two pairs
-            used to develop the method. The method is now frozen, and its full search is running once on a pair it has
-            never seen.
+            used to develop the method. Then, with the method frozen, its full search ran once on a fresh pair. It found the
+            true reading by itself, up to the twins’ order, and got 80.5% of sentences exactly right.
           </p>
         </div>
         <div className="grid-video">
@@ -478,12 +478,14 @@ function GridVideo() {
               </p>
             </div>
             <div className="takeaway-item">
-              <span className="status status--warn">Running</span>
+              <span className="status status--good">Confirmed</span>
               <p>
-                <strong className="ink">The search, on a fresh pair.</strong> Every grid number above is given the true
-                reading of the words, on the pairs used to develop the method, so none of it is a confirmation. With
-                the method frozen, the full search now runs once on a pair it has never seen: it has to find the
-                true reading itself, then decode it.
+                <strong className="ink">The search, on a fresh pair.</strong> The numbers above are given the true
+                reading, on the pairs used to develop the method. With the method frozen, the full search then ran
+                once on a pair it had never seen. Of six candidate readings it chose the true one, by a clear
+                margin, with one difference: it named the twins the other way round, which nothing in either stream
+                can settle. Allowing for that, 80.5% of sentences were decoded exactly right, against 63–68% from
+                lists of facts. A second fresh pair runs next.
               </p>
             </div>
             <div className="takeaway-item">
@@ -551,7 +553,7 @@ function Next() {
           <Eyebrow tone="amber">Open issues carried forward</Eyebrow>
           <ul className="plain-list">
             <li>On grid video the search’s final choice swaps object words that the world barely tells apart (entry 85). Whether noise or a bias settles such near-ties needs more pairs.</li>
-            <li>Confirmed on two fresh pairs from lists of facts (entry 87). On grid video, given the true reading, decoding now reaches 86% and 83% on the two development pairs (entries 99-112); a frozen search on a fresh pair is running, to show whether the search chooses that reading itself.</li>
+            <li>Confirmed on two fresh pairs from lists of facts (entry 87). On grid video, given the true reading, the frozen search chose the true reading on a fresh pair, up to the twins’ order, and decoded 80.5% (entry 112); a second fresh pair runs next.</li>
             <li>The pairs used to develop the method can’t confirm it. Once it is frozen, it runs once on fresh pairs, as the pilot’s did.</li>
             <li>Still to build in this phase: the cipher control, the calibration world, the scrambled world, the grammar-only control and the symmetry-free world.</li>
             <li>A richer world, to give the trained frame model room to show what it adds.</li>

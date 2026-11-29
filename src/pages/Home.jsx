@@ -107,6 +107,11 @@ function Featured() {
               right, with every fact correct.
             </p>
             <p>
+              From silent grid video, the harder format at the heart of the study, the frozen method decoded{' '}
+              <strong className="figure-num">80.5%</strong> on a fresh pair. Its one confusion was the
+              one predicted in advance: the twins, which nothing in the world tells apart.
+            </p>
+            <p>
               With the two AIs taken out, word and frame counts alone get{' '}
               <strong className="figure-num">{pct(mean('baseline'))}</strong>. Guessing gets{' '}
               {pct(confirm.chance, 2)}.
