@@ -11,6 +11,9 @@ const PAGES = {
   proposal: () => import('./pages/Proposal.jsx'),
   log: () => import('./pages/Log.jsx'),
   about: () => import('./pages/About.jsx'),
+  literature: () => import('./pages/Literature.jsx'),
+  prereg: () => import('./pages/Prereg.jsx'),
+  notfound: () => import('./pages/NotFound.jsx'),
   'idea-circuits': () => import('./pages/Idea.jsx'),
   'idea-language': () => import('./pages/Idea.jsx'),
 }

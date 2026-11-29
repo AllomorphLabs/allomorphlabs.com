@@ -650,7 +650,7 @@
 .prose code { overflow-wrap: anywhere; }
 
 /* ---------- Idea pages ---------- */
-.idea { max-width: 780px; display: flex; flex-direction: column; gap: 32px; }
+.idea-page { max-width: 780px; display: flex; flex-direction: column; gap: 32px; }
 .idea__prior { display: flex; flex-direction: column; gap: 12px; }
 .callout--muted { border-left-color: var(--muted); }
 
@@ -1071,3 +1071,12 @@ body { font-size: 16px; line-height: 1.6; }
   .standing td { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .standing td::before { content: attr(data-label); color: var(--muted); font-family: var(--font-sans); font-size: 13px; font-weight: 400; }
 }
+
+/* ---------- Pre-registration ---------- */
+.prereg { max-width: 780px; display: flex; flex-direction: column; gap: 32px; }
+.prereg-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; counter-reset: prereg; }
+.prereg-list li { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; background: var(--panel); counter-increment: prereg; }
+.prereg-list li::before { content: counter(prereg, decimal-leading-zero); color: var(--amber); font-family: var(--font-mono); font-size: 12px; }
+.prereg-list h3 { margin: 6px 0 8px; font-size: 16.5px; }
+.prereg-list p { margin: 0; color: var(--body); font-size: 14.5px; line-height: 1.6; }
+@media (max-width: 760px) { .prereg-list { grid-template-columns: minmax(0, 1fr); } }

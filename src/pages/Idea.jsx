@@ -54,7 +54,7 @@ export default function Idea() {
       </section>
       <section className="section section--doc">
         <div className="container">
-          <div className="idea">
+          <div className="idea-page">
             <div className="prose prose--lead">
               {idea.body.map((p) => (
                 <p key={p}>{p}</p>
