@@ -7,7 +7,8 @@ export const LOG = `${PROJECT}log/`
 export const ABOUT = '/about/'
 export const IDEA_CIRCUITS = '/research/ideas/planted-circuits/'
 export const IDEA_LANGUAGE = '/research/ideas/undesigned-language/'
-export const LIT_REVIEW = `${REPO_URL}/blob/main/docs/literature-review.md`
+export const LIT_REVIEW = `${PROJECT}literature/`
+export const PREREG = `${PROJECT}preregistration/`
 export const PROPOSAL_DOCX = '/proposals/predicting-the-limits-of-unsupervised-grounding.docx'
 
 /** A link to one entry of the research log. */
@@ -21,6 +22,7 @@ export function docLink(href) {
   const file = path.replace(/^(\.\/|docs\/)/, '')
   if (file === 'proposal.md') return `${PROPOSAL}${frag}`
   if (file === 'alignment-attempts.md') return `${LOG}${frag}`
+  if (file === 'literature-review.md') return `${LIT_REVIEW}${frag}`
   const inDocs = !path.startsWith('../') && !path.includes('/') && path.endsWith('.md')
   return `${REPO_URL}/blob/main/${inDocs ? 'docs/' : ''}${path.replace(/^\.\.\//, '')}${frag}`
 }

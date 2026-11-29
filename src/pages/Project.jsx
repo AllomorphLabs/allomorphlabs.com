@@ -3,6 +3,7 @@ import { FrameCells } from '../components/FrameCells.jsx'
 import { ResultsChart, VarianceChart } from '../components/Charts.jsx'
 import TwinsDemo from '../components/TwinsDemo.jsx'
 import ModelDiagrams from '../components/ModelDiagrams.jsx'
+import Standing, { FitChoice } from '../components/Standing.jsx'
 import GridClip from '../components/GridClip.jsx'
 import { WorldMap } from '../components/WorldMap.jsx'
 import { pathOrder } from '../site/world.js'
@@ -10,7 +11,7 @@ import { Eyebrow } from '../components/shared.jsx'
 import entries from '../content/log-index.json'
 import results from '../data/results.json'
 import sample from '../data/sample.json'
-import { LIT_REVIEW, LOG, PROPOSAL, PROPOSAL_DOCX, REPO_URL, logEntry } from '../site/links.js'
+import { LIT_REVIEW, LOG, PREREG, PROPOSAL, PROPOSAL_DOCX, REPO_URL, logEntry } from '../site/links.js'
 import { mean, pct } from '../site/format.js'
 
 const confirm = results.find((r) => r.role === 'confirmation')
@@ -485,7 +486,7 @@ function GridVideo() {
                 once on a pair it had never seen. Of six candidate readings it chose the true one, by a clear
                 margin, with one difference: it named the twins the other way round, which nothing in either stream
                 can settle. Allowing for that, 80.5% of sentences were decoded exactly right, against 63–68% from
-                lists of facts. A second fresh pair runs next.
+                lists of facts. A second fresh pair is running now.
               </p>
             </div>
             <div className="takeaway-item">
@@ -506,6 +507,7 @@ function GridVideo() {
             </a>
           </div>
         </div>
+        <FitChoice />
       </div>
     </section>
   )
@@ -571,6 +573,7 @@ function Documents() {
     { href: PROPOSAL_DOCX, title: 'The proposal, as a Word document', body: 'Same content, for printing or sharing.', tag: '.docx' },
     { href: LOG, title: 'The research log', body: 'Every experiment in order, with why, how, result and meaning.', tag: `${entries.length} entries` },
     { href: LIT_REVIEW, title: 'The literature review', body: 'Every source checked for novelty, how much of each was read, and what it changed.', tag: '33 sources' },
+    { href: PREREG, title: 'The pre-registration', body: 'Predictions, tests and thresholds, fixed and published before the main experiments run.', tag: 'In preparation' },
     { href: REPO_URL, title: 'The code', body: 'Simulator, renderers, models, alignment and scoring. Every run is reproducible from its record.', tag: 'GitHub' },
   ]
   return (
@@ -607,6 +610,7 @@ export default function Project() {
       <Lessons />
       <Hypotheses />
       <GridVideo />
+      <Standing />
       <Next />
       <Documents />
     </>

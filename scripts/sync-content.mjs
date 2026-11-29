@@ -11,7 +11,11 @@ const repo = resolve(process.argv[2] ?? '../unsupervised-grounding')
 const out = resolve('src/content')
 mkdirSync(out, { recursive: true })
 
-const files = { 'proposal.md': 'docs/proposal.md', 'research-log.md': 'docs/alignment-attempts.md' }
+const files = {
+  'proposal.md': 'docs/proposal.md',
+  'research-log.md': 'docs/alignment-attempts.md',
+  'literature-review.md': 'docs/literature-review.md',
+}
 for (const [dest, src] of Object.entries(files)) {
   writeFileSync(join(out, dest), readFileSync(join(repo, src), 'utf8').replace(/\r\n/g, '\n'))
 }

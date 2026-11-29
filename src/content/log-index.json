@@ -557,6 +557,11 @@
  {
   "n": 112,
   "title": "The grid method is frozen and runs once on fresh grid pair 3",
-  "session": "Session 7: learning hunger, and state vectors with nothing hand-written"
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 113,
+  "title": "The same frozen search on fresh grid pair 4",
+  "session": "Session 8: the frozen grid method on fresh pairs"
  }
 ]

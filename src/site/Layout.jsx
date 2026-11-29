@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { LogoMark } from '../components/shared.jsx'
-import { ABOUT, EMAIL, GITHUB_URL, IDEA_CIRCUITS, IDEA_LANGUAGE, LOG, PROJECT, PROPOSAL } from './links.js'
+import { ABOUT, EMAIL, GITHUB_URL, IDEA_CIRCUITS, IDEA_LANGUAGE, LIT_REVIEW, LOG, PREREG, PROJECT, PROPOSAL } from './links.js'
 
 const YEAR = new Date().getFullYear()
 
 const NAV = [
   { href: PROJECT, label: 'Project 01', pages: ['project'] },
-  { href: PROPOSAL, label: 'Proposal', pages: ['proposal'] },
+  { href: PROPOSAL, label: 'Proposal', pages: ['proposal', 'literature', 'prereg'] },
   { href: LOG, label: 'Research log', pages: ['log'] },
   { href: ABOUT, label: 'About', pages: ['about'] },
 ]
@@ -63,6 +63,8 @@ function Footer() {
           <a href={PROJECT}>Project 01</a>
           <a href={PROPOSAL}>Proposal</a>
           <a href={LOG}>Research log</a>
+          <a href={LIT_REVIEW}>Literature review</a>
+          <a href={PREREG}>Pre-registration</a>
           <a href={IDEA_CIRCUITS}>Idea: planted circuits</a>
           <a href={IDEA_LANGUAGE}>Idea: undesigned language</a>
         </div>

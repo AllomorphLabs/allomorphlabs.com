@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 const SITE = 'https://allomorphlabs.com'
-const UPDATED = '2026-11-27' // last content change, for the sitemap
+const UPDATED = '2026-11-29' // last content change, for the sitemap
 const ORG = { '@type': 'Organization', name: 'Allomorph', url: SITE, logo: `${SITE}/favicon.svg` }
 const PROJECT_LD = {
   '@type': 'ResearchProject',
@@ -43,6 +43,15 @@ const PAGES = [
     title: 'About · Allomorph',
     description: 'What Allomorph is, why it’s called that, how we work, and who runs it.',
     ld: [{ '@type': 'AboutPage', name: 'About Allomorph', url: `${SITE}/about/`, about: ORG }] },
+  { file: 'research/unsupervised-grounding/literature/index.html', page: 'literature', path: '/research/unsupervised-grounding/literature/',
+    title: 'Literature and novelty check: unsupervised grounding · Allomorph',
+    description: 'Phase 2 of the project: every source checked against the claim to novelty, how much of each was read, and what each changed in the design.' },
+  { file: 'research/unsupervised-grounding/preregistration/index.html', page: 'prereg', path: '/research/unsupervised-grounding/preregistration/',
+    title: 'Pre-registration: unsupervised grounding · Allomorph',
+    description: 'Where the project’s predictions, tests and thresholds will be published before the main experiments run. In preparation.' },
+  { file: '404.html', page: 'notfound', path: '/404.html', noindex: true,
+    title: 'Page not found · Allomorph',
+    description: 'This page doesn’t exist. Try the project, the research log or the proposal.' },
 ]
 
 // Structured data for search engines (schema.org JSON-LD); '<' escaped so it can't close the tag.
@@ -65,7 +74,7 @@ for (const p of PAGES) {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href="${SITE}${p.path}" />
 
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="${p.noindex ? 'noindex' : 'index, follow'}" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Allomorph" />
@@ -97,7 +106,7 @@ writeFileSync('scripts/pages.json', JSON.stringify(PAGES.map((p) => p.file), nul
 mkdirSync('public', { recursive: true })
 writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${PAGES.map((p) => `  <url><loc>${SITE}${p.path}</loc><lastmod>${UPDATED}</lastmod></url>`).join('\n')}
+${PAGES.filter((p) => !p.noindex).map((p) => `  <url><loc>${SITE}${p.path}</loc><lastmod>${UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `)
 writeFileSync('public/robots.txt', `User-agent: *
