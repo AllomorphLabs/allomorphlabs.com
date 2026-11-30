@@ -18,7 +18,7 @@ const WILL_FIX = [
   },
   {
     title: 'The sample sizes',
-    body: 'At least 10 independent pairs per condition, with the final number set by a power analysis built on the pilot’s variance between pairs. Conditions testing an exact symmetry need about 30–50.',
+    body: 'At least 10 independent pairs per condition, with the final number set by a power analysis built on the pilot’s variance between pairs. Conditions testing an exact symmetry need about 100, for 80% power with exact binomial tests.',
   },
   {
     title: 'The frozen method',
