@@ -3,8 +3,10 @@
 Phase 2 of the [proposal](proposal.md)'s work plan. **Gate:** the design is confirmed as novel,
 or adjusted.
 
-**Status:** first pass done (33 sources), and the gate is met: the design was adjusted, and the
-proposal revised to match. Some full texts and a few searches are still to do; see "Still to read". The tracker shows how much of each source has been read.
+**Status:** complete (30 November). The gate is met: the design was adjusted, and the proposal
+revised to match. All 36 sources have been read beyond their abstracts, quoted from their own text
+(Social-JEPA, source 31, was withdrawn and couldn't be); the tracker shows how much of each was read,
+and "How the review was done" below records the method.
 
 ## What this check is for
 
@@ -47,9 +49,9 @@ that way.
 | 8 | [Locatello et al. (2019), Challenging Common Assumptions in the Unsupervised Learning of Disentangled Representations](https://arxiv.org/abs/1811.12359), ICML 2019 | Identifiability | Full text, verbatim from the raw text ([report](literature/reports/08-locatello-2019.md)) | None | Proves that unsupervised disentanglement is impossible without inductive biases on both models and data; labels are used only for model selection and scoring. Background for why the project needs a structural bias: the world's dynamics, which pin meaning down only up to symmetry. |
 | 9 | [Alvarez-Melis & Jaakkola (2018), Gromov-Wasserstein Alignment of Word Embedding Spaces](https://aclanthology.org/D18-1214/), EMNLP 2018 | Unsupervised word translation | Full text (PDF), verbatim from the raw text; tables garbled in extraction ([report](literature/reports/09-alvarez-melis-2018.md)) | None | Unsupervised word translation by Gromov-Wasserstein matching of within-language distances; dictionaries only for scoring, hyperparameters by a fixed rule and the unsupervised objective. Gave "poor results" when the two distance matrices were on different scales, until normalised; harder for EN-RU and non-comparable corpora. No symmetry or error analysis. The pilot's Gromov-Wasserstein matching stayed at chance (decision 16). |
 | 10 | [Schnaus, Dagès, Cremers, Wang & Isola (2026), Shared Geometry As A Rosetta Stone: Cross-Modal Alignment Without Paired Data](https://arxiv.org/abs/2610.09411), preprint (v3, 3 Nov 2026) | Blind vision-language matching | Full text; every quote verified verbatim against the raw arXiv text ([report](literature/reports/10-schnaus-2026-rosetta.md)) | Medium | **Fully unpaired:** the aligner is "fitted exclusively on the disjoint unimodal embeddings… with no validation-based model selection. The same hyperparameters are used for all experiments"; pairs only score the result, plus an optional 0-100-pair extension. Starts from a coarse cluster matching (no pairs), then Wasserstein Procrustes. So unpaired cross-modal alignment on real data (claim 2) has precedent. No controlled world, confusions only as anecdotes (one figure), no symmetry analysis: "isometry" appears only as background. Cited in the proposal. |
-| 11 | [Gröger, Wen & Brbić (2026), Revisiting the Platonic Representation Hypothesis: An Aristotelian View](https://arxiv.org/abs/2602.14486), ICML 2026 | Platonic hypothesis | Full text, appendix E.10 only, verbatim from the raw text ([report](literature/reports/11-groger-2026.md)) | None | Supports the proposal's sentence with one caveat: its calibration corrects for model width and depth (a layer-pair search), not "model scale" in general, and the authors say their view "refines rather than refutes" the Platonic hypothesis. Every metric compares paired samples. Wording fix included in proposed proposal edit 14. |
+| 11 | [Gröger, Wen & Brbić (2026), Revisiting the Platonic Representation Hypothesis: An Aristotelian View](https://arxiv.org/abs/2602.14486), ICML 2026 | Platonic hypothesis | Full text, appendix E.10 only, verbatim from the raw text ([report](literature/reports/11-groger-2026.md)) | None | Supports the proposal's sentence with one caveat: its calibration corrects for model width and depth (a layer-pair search), not "model scale" in general, and the authors say their view "refines rather than refutes" the Platonic hypothesis. Every metric compares paired samples. Wording fix included in proposal edit 14. |
 | 12 | [You, Jang, Mo & Jung (2026), What Converges in the Platonic Representation Hypothesis? Structure over Geometry](https://arxiv.org/abs/2609.27252), preprint | Platonic hypothesis | Full text with appendices, verbatim from the raw text; figures from captions ([report](literature/reports/12-you-2026.md)) | None | Supports the proposal's sentence: "relational convergence extends beyond local neighborhoods to global spanning structure, whereas metric geometry exhibits substantially weaker convergence". Compares the same samples in both models; nothing on symmetries, which items fail to align, or partial overlap. |
-| 13 | [Vafa, Chen, Rambachan, Kleinberg & Mullainathan (2024), Evaluating the World Model Implicit in a Generative Model](https://arxiv.org/abs/2406.03689), NeurIPS 2024 | World models in sequence models (H1) | Main text and appendices C-E, verbatim from the raw text; appendices A, B, F, G not read ([report](literature/reports/13-vafa-2024.md)) | Low (credit owed) | **Its compression and distinction metrics are the project's H1 continuation test.** Compression: two prefixes reaching the same true state should accept the same continuations (any violating sample fails). Distinction: two different states should differ on the continuations that truly tell them apart (recall and precision against the true boundary). Both use a probability threshold ε that trades precision against recall, and need a deterministic, queryable DFA; "Our primary limitation is the focus on DFAs". Next-token checks can pass while these fail. The proposal cites this paper only for misleading probes and presents the continuation test as its own addition, so it should credit Vafa et al. as the source and say what it adapts: random dynamics (no DFA), graded rates rather than set membership. See proposed proposal edit 13. |
+| 13 | [Vafa, Chen, Rambachan, Kleinberg & Mullainathan (2024), Evaluating the World Model Implicit in a Generative Model](https://arxiv.org/abs/2406.03689), NeurIPS 2024 | World models in sequence models (H1) | Main text and appendices C-E, verbatim from the raw text; appendices A, B, F, G not read ([report](literature/reports/13-vafa-2024.md)) | Low (credit owed) | **Its compression and distinction metrics are the project's H1 continuation test.** Compression: two prefixes reaching the same true state should accept the same continuations (any violating sample fails). Distinction: two different states should differ on the continuations that truly tell them apart (recall and precision against the true boundary). Both use a probability threshold ε that trades precision against recall, and need a deterministic, queryable DFA; "Our primary limitation is the focus on DFAs". Next-token checks can pass while these fail. The proposal cites this paper only for misleading probes and presents the continuation test as its own addition, so it should credit Vafa et al. as the source and say what it adapts: random dynamics (no DFA), graded rates rather than set membership. See proposal edit 13. |
 | 14 | [Nanda, Lee & Wattenberg (2023), Emergent Linear Representations in World Models of Self-Supervised Sequence Models](https://arxiv.org/abs/2309.00941), BlackboxNLP 2023 | World models in sequence models (H1) | Full text, verbatim from the raw text; figures not seen ([report](literature/reports/14-nanda-2023.md)) | None | Othello models encode the board linearly in a player-relative frame ("mine"/"theirs"), found with supervised probes on the true board state and confirmed by interventions. No cross-model alignment. Already cited in the proposal for probes missing a world model stored in a different frame; the text supports that use. |
 | 15 | [Luo, Cao & Barzilay (2019), Neural Decipherment via Minimum-Cost Flow: from Ugaritic to Linear B](https://aclanthology.org/P19-1303/), ACL 2019 | Decipherment | Full text (PDF), verbatim from the raw text; figures from captions ([report](literature/reports/15-luo-2019.md)) | None | Deciphers lost scripts with no seed pairs, but assumes a historically related known language, a known-side list of words (cognates only, in the noiseless setting) and a hand-set flow demand; how other hyperparameters were chosen isn't stated. No error analysis, symmetry discussion or overlap sweep. A useful contrast: the project's decipherment assumes no related language at all. |
 | 16 | [Narayanan & Shmatikov (2009), De-anonymizing Social Networks](https://arxiv.org/abs/0903.3276), IEEE S&P 2009 | Graph alignment | Full text (PDF), verbatim from the raw text; figure data not readable ([report](literature/reports/16-narayanan-2009.md)) | Low | Re-identifies nodes across two overlapping social networks by propagating from 30-150 known seed pairs, so the matching is seeded, not unpaired. Bears loosely on H3 and H4 (structurally indistinguishable nodes; partial overlap of the two graphs); see the report. |
@@ -258,11 +260,10 @@ one-sided overlap (the source a subset of the target), so H4's two-sided case re
 Hyvärinen et al. (2024) support, in general form, the view that time structure pins down meaning,
 with generic ambiguities rather than a world's automorphisms. But **the H1 continuation test is
 Vafa et al.'s (2024) compression and distinction metrics, adapted** to random dynamics and graded
-rates; the proposal presents it as its own addition, so it should credit them (proposed proposal
-edit 13).
+rates; the proposal presented it as its own addition and now credits them (proposal edit 13).
 
-This check isn't complete yet; see "Still to read". A source found later could change the
-verdict.
+A source found later could still change the verdict; any new source is read the same way, and
+added to the tracker.
 
 ## Proposed design adjustments
 
@@ -296,36 +297,22 @@ All nine are now in the proposal, whose second version was rewritten to include 
    confusion in place. Each symmetry-breaking intervention should state its violation rate in
    advance, and the H3 prediction should depend on it.
 
-## Still to read
+## How the review was done
 
-- **Tier 1 done** (sources 3, 10, 25, 26, 27, 28, 31): read in full or as far as available, one
-  sub-agent per source with a fixed brief (`literature/brief.md`), reports in
-  `literature/reports/`, key passages checked against the raw text. Social-JEPA (31) turned out
-  to be withdrawn.
-- **Tier 2 done** (sources 2, 4, 6, 13, 14, 15, 21, 24, 29, and the rest of 27): relevant sections
-  read, quotes verbatim from the raw text.
-- **Tier 1's summarised reports re-checked** (3, 10, 25, 28): every quote verified against the raw
-  arXiv text, with a "Verification" section in each report. Of 84 quotes, 69 were verbatim, 10
-  needed wording fixes and 5 weren't in the paper as written (replaced or reworded). Two
-  conclusions changed: Schnaus et al. (2025) use the true class correspondence to choose class
-  subsets, and Jha et al. (2025) don't say that pairs choose among initialisations. A summarising
-  reader is no longer used for this review.
-- **Tier 3 done** (sources 5, 7, 8, 9, 11, 12, 16, 17, 18, 20, 22, 23, 30, 32, 33): read in full,
-  quotes verbatim. Every source in the tracker has now been read beyond its abstract, except
-  Social-JEPA (31), which is withdrawn.
-- **The proposal's own citations checked** (Huh et al., 2024; Li et al., 2023; Li, Nye & Andreas,
-  2021; Jin & Rinard, 2024; Patel & Pavlick, 2022; Abdou et al., 2021; Bender & Koller, 2020;
-  Piantadosi & Hill, 2022; Conneau et al., 2018; Lample et al., 2018; Artetxe et al., 2018; Søgaard,
-  Ruder & Vulić, 2018; Newman, 1928; and the decipherment row's Knight et al., 2006, Snyder,
-  Barzilay & Knight, 2010, and Ravi & Knight, 2011): each against its verbatim text, reports in
-  `literature/citations/` with a brief (`literature/citation-brief.md`). None is wrong; most need
-  tighter wording, gathered in proposal edits 14 and 16.
-- **Equivalence testing of swap rates: done** (`literature/methods/`): three method notes with 23
-  verified sources and an exact power calculation, which led to proposal edit 15 (about 100 pairs
-  per exact-symmetry condition, not 30-50). Open pre-registration decisions are listed there.
-- **Final novelty sweep and emergent-communication search: done** (`literature/searches/`), on
-  30 November: two sweeps (predicted confusions; controlled worlds) and one search, 17 candidates
-  read verbatim. No paper predicts which items stay confused from a world's symmetries, grades
-  confusion by near-symmetry, aligns two from-scratch models of two renderings of a controlled world,
-  or studies partial overlap. One new result must be acknowledged: Balestriero & LeCun (2026, source
-  34), a cross-modal identifiability theorem for joint-embedding models (proposal edit 17).
+- **Reading:** one sub-agent per source, with a fixed brief (`literature/brief.md`), downloading the
+  raw text and quoting it verbatim; reports in `literature/reports/`. Sources were read in three
+  tiers by how far they could threaten the claim: tier 1 in full (3, 10, 25-28, 31), tier 2 by their
+  relevant sections (2, 4, 6, 13-15, 21, 24, 29, and the rest of 27), tier 3 in full (5, 7-9, 11,
+  12, 16-18, 20, 22, 23, 30, 32, 33).
+- **Checking:** the first tier 1 reports came through a summarising reader and were re-checked
+  against the raw text (69 of 84 quotes verbatim, 10 reworded, 5 not in the paper; two conclusions
+  corrected). No summarising reader is used now.
+- **The proposal's citations** were each checked against their source (`literature/citations/`,
+  with `literature/citation-brief.md`); none was wrong, and the wording was tightened in proposal
+  edits 14 and 16.
+- **Searches:** equivalence testing for the swap-rate test (`literature/methods/`, 23 sources, which
+  led to proposal edit 15); a final novelty sweep and an emergent-communication search
+  (`literature/searches/`, 17 candidates), which added Balestriero & LeCun (2026), Roads & Love
+  (2020) and Pickett et al. (2024) (proposal edit 17).
+
+Nothing is outstanding.
