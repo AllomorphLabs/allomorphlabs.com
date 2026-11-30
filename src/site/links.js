@@ -23,6 +23,7 @@ export function docLink(href) {
   if (file === 'proposal.md') return `${PROPOSAL}${frag}`
   if (file === 'alignment-attempts.md') return `${LOG}${frag}`
   if (file === 'literature-review.md') return `${LIT_REVIEW}${frag}`
-  const inDocs = !path.startsWith('../') && !path.includes('/') && path.endsWith('.md')
+  // Relative paths inside docs/ (bare file names, or subfolders such as literature/reports/) stay in docs/.
+  const inDocs = !path.startsWith('../') && !path.startsWith('src/') && !path.startsWith('configs/') && !path.startsWith('scripts/')
   return `${REPO_URL}/blob/main/${inDocs ? 'docs/' : ''}${path.replace(/^\.\.\//, '')}${frag}`
 }

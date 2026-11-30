@@ -23,7 +23,7 @@ md = md.replace("](alignment-attempts.md)",
 md = md.replace("](proposal-v1.md)",
                 "](https://github.com/allomorphlabs/unsupervised-grounding/blob/main/docs/proposal-v1.md)")
 md = md.replace("](literature-review.md)",
-                "](https://github.com/allomorphlabs/unsupervised-grounding/blob/main/docs/literature-review.md)")
+                "](https://allomorphlabs.com/research/unsupervised-grounding/literature/)")
 assert "](alignment-attempts.md" not in md and "](literature-review.md" not in md and "](proposal-v1.md" not in md and "Also published" not in md
 pypandoc.convert_text(md, "docx", format="gfm", outputfile=out, extra_args=[f"--reference-doc={ref}"])
 d = docx.Document(out)
