@@ -108,8 +108,9 @@ function Featured() {
             </p>
             <p>
               From silent grid video, the harder format at the heart of the study, the frozen method decoded{' '}
-              <strong className="figure-num">80.5%</strong> on a fresh pair. Its one confusion was the
-              one predicted in advance: the twins, which nothing in the world tells apart.
+              <strong className="figure-num">80.5%</strong> and <strong className="figure-num">77.4%</strong> on two
+              fresh pairs, against 0.2% with no trained models. On the first, its one confusion was the one predicted in
+              advance: the twins, which nothing in the world tells apart.
             </p>
             <p>
               With the two AIs taken out, word and frame counts alone get{' '}

@@ -5,7 +5,7 @@ import { mean, pct } from '../site/format.js'
 
 // "Where we stand": every result so far next to its controls, and what the controls are.
 // State-vector figures come from results.json (research log, entries 53-55); grid figures are
-// from entries 111-113. A cell with no figure says plainly what state that run is in.
+// from entries 111-114. A cell with no figure says plainly what state that run is in.
 const avg = (k) => mean(results.map((r) => r[k]))
 
 const ROWS = [
@@ -36,16 +36,16 @@ const ROWS = [
   {
     what: 'Grid video, pair 3',
     detail: 'Fresh pair, frozen full search',
-    entry: 112,
+    entry: 114,
     method: '80.5%',
-    counts: 'Queued',
-    baseline: 'Queued',
+    counts: 'Running',
+    baseline: '0.2%',
   },
   {
     what: 'Grid video, pair 4',
     detail: 'Fresh pair, frozen full search',
     entry: 113,
-    method: 'Running',
+    method: '77.4%',
     counts: 'Planned',
     baseline: 'Planned',
   },
@@ -97,7 +97,7 @@ export default function Standing() {
           <p className="lede">
             Each figure is the share of held-out sentences whose whole decoded frame is exactly right, allowing for
             the twins’ swap, which nothing in either stream can settle. A result only counts once its controls have
-            run, so the grid video controls are next in the queue.
+            run. On grid video the first is in: with no trained models, the same search decodes 0.2%.
           </p>
         </div>
         <div className="table-wrap">
@@ -219,10 +219,10 @@ export function FitChoice() {
         </div>
       </div>
       <figcaption className="fig__caption">
-        Real scores: one candidate reading on fresh grid pair 4, while its search is still running. The score is
-        how well the fit explains the held-back sentences, averaged over two runs; higher is better.
-        Whether this candidate is the true reading is only known once the search is scored (research log,{' '}
-        <a href={logEntry(113)}>entry 113</a>).
+        Real scores: one candidate reading on fresh grid pair 4. The score is how well the fit explains the
+        held-back sentences, averaged over two runs; higher is better. This candidate turned out to be the true
+        reading, and its kept fit beat the other five candidates’, so the search chose it: 77.4% of sentences
+        exactly right (research log, <a href={logEntry(113)}>entry 113</a>).
       </figcaption>
     </figure>
   )
