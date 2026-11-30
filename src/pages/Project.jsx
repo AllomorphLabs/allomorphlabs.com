@@ -26,8 +26,8 @@ const TWIN_TONES = { [cap(sample.agents.A)]: 'a', [cap(sample.agents.B)]: 'b' }
 const PHASES = [
   { n: 1, title: 'Pilot', body: 'A tiny world, state-vector frames. Gate: beat the co-occurrence control, and measure variance.', status: 'done' },
   { n: 2, title: 'Literature and novelty check', body: 'Gate: the design is confirmed as novel, or adjusted. It was adjusted: see below.', status: 'done' },
-  { n: 3, title: 'World, streams and pre-registration', body: 'First, grid-video frames run through the whole method (see below). Then switchable symmetries and near-symmetries, every control, and the predictions published before the main runs.', status: 'now' },
-  { n: 4, title: 'Train and align', body: 'The method frozen after tuning on worlds derived from the pilot, and checked on a calibration world. Then the main conditions, in new worlds, at least 10 independent pairs each.', status: 'later' },
+  { n: 3, title: 'World, streams and pre-registration', body: 'Grid video now runs through the whole method, confirmed on two fresh pairs with every control (see below). The main worlds are designed, with switchable symmetries and their near-symmetries computed in advance, and the pre-registration is drafted. Gate: the predictions published before the main runs, once the method is re-frozen.', status: 'now' },
+  { n: 4, title: 'Train and align', body: 'The method frozen after tuning on worlds derived from the pilot, and checked on a calibration world. Then the main conditions, in new worlds, with 10 to 132 independent pairs each, set by a power analysis.', status: 'later' },
   { n: 5, title: 'Sweeps and write-up', body: 'Break symmetries one at a time; vary how far the two worlds differ. Publish everything, nulls included.', status: 'later' },
 ]
 
@@ -548,18 +548,22 @@ function Next() {
             data, with no pairs, works exactly when the data breaks every symmetry.{' '}
             <a href="https://arxiv.org/abs/2608.27651">Xu &amp; Kanan</a> show the same limit in experiments. Neither
             covers two modalities that share a world but no data, symmetries that come from how a world changes, or
-            near-symmetries. So the design is still new, but H3 now tests whether a proven limit carries over, and adds
-            a graded prediction the proof doesn’t make. The <a href={LIT_REVIEW}>literature review</a> lists all 33
-            sources, and the <a href={`${PROPOSAL}#how-this-proposal-came-to-be`}>proposal</a> lists every change.
+            near-symmetries. A third, <a href="https://arxiv.org/abs/2610.39302">Balestriero &amp; LeCun</a>, proves
+            a cross-modal version for one kind of model, up to a rotation; models like ours, which predict the next
+            word or frame, are in their words “a prediction to test rather than a corollary”. So the design is still
+            new, and H3 tests whether a proven limit carries over, with a graded prediction no proof makes. The{' '}
+            <a href={LIT_REVIEW}>literature review</a> covers 36 sources, every one read beyond its abstract and
+            quoted from its own text, and the <a href={`${PROPOSAL}#how-this-proposal-came-to-be`}>proposal</a> lists
+            every change.
           </p>
         </div>
         <div className="callout">
           <Eyebrow tone="amber">Open issues carried forward</Eyebrow>
           <ul className="plain-list">
             <li>On grid video the search’s final choice swaps object words that the world barely tells apart (entry 85). Whether noise or a bias settles such near-ties needs more pairs.</li>
-            <li>Confirmed on two fresh pairs from lists of facts (entry 87). On grid video, the frozen search chose the true reading on two fresh pairs and decoded 80.5% and 77.4% (entries 112-113); with no trained models it decodes 0.2% (entry 114).</li>
+            <li>Confirmed on two fresh pairs from lists of facts (entry 87). On grid video, the frozen search chose the true reading on two fresh pairs and decoded 80.5% and 77.4% (entries 112-113); with no trained models it decodes 0.2% and 0.03%, and with a lookup table for the world model 74.7% and 72.1% (entry 114).</li>
             <li>The pairs used to develop the method can’t confirm it. Once it is frozen, it runs once on fresh pairs, as the pilot’s did.</li>
-            <li>Still to build in this phase: the cipher control, the calibration world, the scrambled world, the grammar-only control and the symmetry-free world.</li>
+            <li>Still to build in this phase: the cipher, scrambled-world and grammar-only controls, and a cheaper grid search, before the method is re-frozen and the pre-registration published. Built: the main worlds, the calibration world and the symmetry-free world.</li>
             <li>A richer world, to give the trained frame model room to show what it adds.</li>
             <li>Done: every order of the twins is searched; both observation formats sort their units into kinds from their own statistics; hunger is learned on grid video without marking who acted; a search runs twice as fast with exactly the same results (entries 58-85); grid frames are redrawn from their facts, sentences may report the latest step, and objects are followed exactly (entries 99-107).</li>
           </ul>

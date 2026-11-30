@@ -38,7 +38,7 @@ const ROWS = [
     detail: 'Fresh pair, frozen full search',
     entry: 114,
     method: '80.5%',
-    counts: 'Running',
+    counts: '74.7%',
     baseline: '0.2%',
   },
   {
@@ -46,8 +46,8 @@ const ROWS = [
     detail: 'Fresh pair, frozen full search',
     entry: 113,
     method: '77.4%',
-    counts: 'Planned',
-    baseline: 'Planned',
+    counts: '72.1%',
+    baseline: '0.03%',
   },
 ]
 
@@ -97,7 +97,8 @@ export default function Standing() {
           <p className="lede">
             Each figure is the share of held-out sentences whose whole decoded frame is exactly right, allowing for
             the twins’ swap, which nothing in either stream can settle. A result only counts once its controls have
-            run. On grid video the first is in: with no trained models, the same search decodes 0.2%.
+            run. On grid video they are all in: with no trained models the same search decodes almost nothing,
+            and a table of counted changes in place of the trained world model costs 5 to 6 points.
           </p>
         </div>
         <div className="table-wrap">
@@ -128,7 +129,7 @@ export default function Standing() {
         <p className="small muted standing__foot">
           Controls apply to full searches only. The development-pair figures are given the true reading, so they
           measure decoding rather than whether the search finds that reading. Results differ a lot between pairs, so
-          each fresh pair is one sample, and the main experiment uses at least ten per condition.
+          each fresh pair is one sample; the main experiment uses 10 to 132 per condition, set by a power analysis.
         </p>
 
         <div className="two-col">

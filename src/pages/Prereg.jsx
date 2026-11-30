@@ -18,7 +18,7 @@ const WILL_FIX = [
   },
   {
     title: 'The sample sizes',
-    body: 'At least 10 independent pairs per condition, with the final number set by a power analysis built on the pilot’s variance between pairs. Conditions testing an exact symmetry need about 100, for 80% power with exact binomial tests.',
+    body: 'At least 10 independent pairs per condition, with the final number set by a power analysis built on the pilot’s variance between pairs. Conditions testing an exact symmetry need more: 132 pairs on state vectors, for 80% power with exact binomial tests across the world’s three exact symmetries, with the same prediction also tested across words and pictures on the grid-video pairs.',
   },
   {
     title: 'The frozen method',
@@ -55,7 +55,8 @@ export default function Prereg() {
             <div className="callout">
               <Eyebrow>Status</Eyebrow>
               <p>
-                Not yet published. Writing it is part of phase 3, and publishing it is that phase’s gate: none of the
+                Not yet published, but drafted, with its design decisions settled; it waits only on the re-frozen
+                method. Writing it is part of phase 3, and publishing it is that phase’s gate: none of the
                 main conditions run until it is out. Until then, this page describes what it will contain, from the{' '}
                 <a href={`${PROPOSAL}#analysis-plan-and-success-criteria`}>proposal’s analysis plan</a>. The work
                 leading up to it is in the <a href={LOG}>research log</a>.
