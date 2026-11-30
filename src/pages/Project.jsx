@@ -51,7 +51,7 @@ const HYPOTHESES = [
     claim: 'The remaining errors follow the world’s symmetries, and near-symmetries are confused in proportion to how nearly they hold',
     status: 'Not yet tested',
     tone: 'muted',
-    note: 'For two models of the same data, this limit was proven in 2026. Ours share a world but no data, so the proof doesn’t cover them, and nobody has predicted how often near-symmetries are confused. First measurements, not yet evidence: the two twin matchings tie, as predicted, and on grid video the method’s confusions follow how nearly each relabelling holds, on one pair so far (see grid video, below).',
+    note: 'For two models of the same data, this limit was proven in 2026, and for one kind of model across modalities, up to a rotation. Ours predict the next word or frame, share a world but no data, and have discrete symmetries, so neither proof covers them, and nobody has predicted how often near-symmetries are confused. First measurements, not yet evidence: the two twin matchings tie, as predicted, and on grid video the method’s confusions follow how nearly each relabelling holds, on one pair so far (see grid video, below).',
   },
   {
     id: 'H4',

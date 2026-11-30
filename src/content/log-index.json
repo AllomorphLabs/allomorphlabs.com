@@ -566,7 +566,7 @@
  },
  {
   "n": 114,
-  "title": "The grid controls on fresh pair 3: with no trained model, grid video decodes 0.2%",
+  "title": "The grid controls on fresh pairs 3 and 4: with no trained model, grid video decodes almost nothing; a lookup table in place of the world model costs about 6 points",
   "session": "Session 8: the frozen grid method on fresh pairs"
  }
 ]
