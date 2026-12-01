@@ -216,14 +216,16 @@ export function FitChoice() {
         </ol>
         <span className="fitchoice__arrow" aria-hidden="true">→</span>
         <div className="fitchoice__end">
-          The kept fit then competes with the other candidate readings’ kept fits, on the same score
+          The kept fit then competes with the other candidate readings’ kept fits, on the same score. The two
+          leaders are fitted again from a second random start, and each keeps the better fit
         </div>
       </div>
       <figcaption className="fig__caption">
         Real scores: one candidate reading on fresh grid pair 4. The score is how well the fit explains the
         held-back sentences, averaged over two runs; higher is better. This candidate turned out to be the true
         reading, and its kept fit beat the other five candidates’, so the search chose it: 77.4% of sentences
-        exactly right (research log, <a href={logEntry(113)}>entry 113</a>).
+        exactly right (research log, <a href={logEntry(113)}>entry 113</a>). The second start for the two
+        leaders was added after this run (entry 117).
       </figcaption>
     </figure>
   )

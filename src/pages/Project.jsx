@@ -4,6 +4,7 @@ import { ResultsChart, VarianceChart } from '../components/Charts.jsx'
 import TwinsDemo from '../components/TwinsDemo.jsx'
 import ModelDiagrams from '../components/ModelDiagrams.jsx'
 import Standing, { FitChoice } from '../components/Standing.jsx'
+import { RingWorld } from '../components/RingWorld.jsx'
 import GridClip from '../components/GridClip.jsx'
 import { WorldMap } from '../components/WorldMap.jsx'
 import { pathOrder } from '../site/world.js'
@@ -24,11 +25,44 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1)
 const TWIN_TONES = { [cap(sample.agents.A)]: 'a', [cap(sample.agents.B)]: 'b' }
 
 const PHASES = [
-  { n: 1, title: 'Pilot', body: 'A tiny world, state-vector frames. Gate: beat the co-occurrence control, and measure variance.', status: 'done' },
-  { n: 2, title: 'Literature and novelty check', body: 'Gate: the design is confirmed as novel, or adjusted. It was adjusted: see below.', status: 'done' },
-  { n: 3, title: 'World, streams and pre-registration', body: 'Grid video now runs through the whole method, confirmed on two fresh pairs with every control (see below). The main worlds are designed, with switchable symmetries and their near-symmetries computed in advance, and the pre-registration is drafted. Gate: the predictions published before the main runs, once the method is re-frozen.', status: 'now' },
-  { n: 4, title: 'Train and align', body: 'The method frozen after tuning on worlds derived from the pilot, and checked on a calibration world. Then the main conditions, in new worlds, with 10 to 132 independent pairs each, set by a power analysis.', status: 'later' },
-  { n: 5, title: 'Sweeps and write-up', body: 'Break symmetries one at a time; vary how far the two worlds differ. Publish everything, nulls included.', status: 'later' },
+  { n: 1, title: 'Pilot', status: 'done', body: 'A tiny world with facts as lists. Alignment beat the co-occurrence control, and the spread between pairs was measured.', gate: 'Beat the co-occurrence control; measure variance' },
+  { n: 2, title: 'Literature check', status: 'done', body: '37 sources read beyond their abstracts. The design was adjusted to match what is already proven.', gate: 'The design confirmed as new, or adjusted' },
+  { n: 3, title: 'World, streams and pre-registration', status: 'now', body: 'The main worlds are built, the method is being frozen and checked, and the predictions are written.', gate: 'Predictions published before the main runs' },
+  { n: 4, title: 'Train and align', status: 'later', body: 'The frozen method on new worlds: 10 to 132 independent pairs per condition, set by a power analysis.', gate: 'The language models encode the world (H1)' },
+  { n: 5, title: 'Sweeps and write-up', status: 'later', body: 'Break symmetries one at a time, vary how far the two worlds differ, and publish everything, nulls included.', gate: null },
+]
+
+// Phase 3, item by item: 'done', 'now' or 'todo'.
+const NOW_ITEMS = [
+  { state: 'done', text: 'Grid video confirmed on two fresh pairs: 80.5% and 77.4% of sentences exactly right, against 0.2% with no trained models.' },
+  { state: 'done', text: 'The main worlds designed, with every symmetry computed before anything runs, and a separate calibration world built.' },
+  { state: 'done', text: 'The search made about three times faster with identical results, and every run made exactly reproducible from its settings.' },
+  { state: 'done', text: 'Overlap check passed: a word with nothing to name in the other world is left unmatched.' },
+  { state: 'now', text: 'Freezing the method: a last confirmation on a development pair, then three runs on the calibration world, which is used for nothing else.' },
+  { state: 'todo', text: 'Publish the pre-registration on OSF, with the frozen code tagged.' },
+  { state: 'todo', text: 'Build the remaining controls: a cipher of a language stream, a scrambled world, and grammar with no world behind it.' },
+]
+
+const OPEN_QUESTIONS = [
+  'A single fit can lock onto a wrong reading of one fact: on one development pair, one random start in three succeeded. The search now fits its two leading readings twice; the calibration runs show whether that is enough.',
+  'Readings the world barely tells apart can tie (entry 85). Whether noise or a bias settles such near-ties needs more pairs.',
+  'The pairs used to develop the method can’t confirm it. Once frozen, it runs once on new worlds and fresh pairs.',
+  'A richer world, to give the trained frame model room to show what it adds: a lookup table of counted changes gets within 5–6 points of it here.',
+]
+
+const SYMMETRIES = [
+  { pair: 'A ↔ B', name: 'The twins', body: 'Two agents that behave identically.', switch: 'one twin prefers a place' },
+  { pair: 'meadow ↔ tower', name: 'The mirror', body: 'The ring reads the same both ways from the well.', switch: 'both twins prefer the meadow' },
+  { pair: 'bead ↔ pin', name: 'The look-alikes', body: 'Two objects with identical roles.', switch: 'one is picked up more often' },
+]
+
+const CONDITIONS = [
+  { name: 'Exact symmetries', what: 'The base world, all three symmetries exact. Is each pair of look-alikes swapped half the time across independent pairs?', pairs: '132' },
+  { name: 'Near-symmetry ladder', what: 'The mirror broken at four strengths, from 1% to 21% of steps. Does confusion fall as the world breaks it more?', pairs: '20 × 4' },
+  { name: 'Interventions', what: 'The twins told apart at three strengths. Does breaking one symmetry remove its confusion and leave the rest?', pairs: '10 × 3' },
+  { name: 'Noise floor', what: 'A world with no symmetry left: how often errors happen anyway.', pairs: '10' },
+  { name: 'Overlap sweep', what: 'The two streams come from worlds that differ: missing objects, missing kinds of event.', pairs: '10 × 4' },
+  { name: 'Calibration', what: 'A separate Y-shaped world that checks the frozen method once, before anything else runs.', pairs: '3' },
 ]
 
 const HYPOTHESES = [
@@ -102,7 +136,7 @@ function ProjectHero() {
         <div className="section-head section-head--wide">
           <div className="tag-row">
             <Eyebrow tone="amber">Project 01</Eyebrow>
-            <span className="pill pill--live"><span className="pulse-dot pulse-dot--small" />Phase 3 under way · Nov 2026</span>
+            <span className="pill pill--live"><span className="pulse-dot pulse-dot--small" />Phase 3 under way · Dec 2026</span>
           </div>
           <h1 className="hero__title hero__title--page">Predicting the limits of unsupervised grounding</h1>
           <p className="hero__lede">
@@ -240,14 +274,14 @@ function HowItWorks() {
           <Fig
             n={4}
             title="Decipherment: read the text as a code for hidden frames"
-            caption="The frame model proposes how the world could unfold. The sentences, and the language model’s summary of each, weigh up those proposals. Objects, which can lie unseen for a long time between being dropped and picked up, are then followed exactly: every place each object could be is weighed at every sentence, using later sentences as well as earlier ones. The fit then learns how each kind of fact is put into words. A matching says which word is which agent, object and place. Each candidate matching is fitted, and the one that best explains sentences held back from the fit is kept. No labels, no dictionary and no paired examples are used."
+            caption="The frame model proposes how the world could unfold. The sentences, and the language model’s summary of each, weigh up those proposals. Objects, which can lie unseen for a long time between being dropped and picked up, are then followed exactly: every place each object could be is weighed at every sentence, using later sentences as well as earlier ones. The fit then learns how each kind of fact is put into words. A matching says which word is which agent, object and place; a word may also name nothing, for things one stream describes and the other never shows. Every matching is ranked by raw word counts, the likeliest 24 are screened with a short fit, and the best six are fitted fully, each in four variants. The two that score best are fitted again from a second random start, because a single fit can lock onto a wrong reading of one fact. The reading that best explains sentences held back from the fit is kept. No labels, no dictionary and no paired examples are used, and every run reproduces exactly from its settings."
           >
             <ol className="cycle">
               <li><span className="cycle__n">1</span><span><strong>Propose.</strong> The frame model suggests possible histories of frames.</span></li>
               <li><span className="cycle__n">2</span><span><strong>Weigh.</strong> Each history is scored by how well it explains the words and the language model’s summaries.</span></li>
               <li><span className="cycle__n">3</span><span><strong>Follow objects.</strong> Given the rest of each moment, follow every object exactly, through every place it could be.</span></li>
               <li><span className="cycle__n">4</span><span><strong>Learn.</strong> Refit how each kind of fact is expressed, and repeat.</span></li>
-              <li><span className="cycle__n">5</span><span><strong>Choose.</strong> Of the candidate matchings, keep the one that best explains held-back sentences.</span></li>
+              <li><span className="cycle__n">5</span><span><strong>Choose.</strong> Screen the likeliest matchings, fit the best six fully (the two leaders twice), and keep the one that best explains held-back sentences.</span></li>
             </ol>
           </Fig>
         </div>
@@ -492,6 +526,16 @@ function GridVideo() {
               </p>
             </div>
             <div className="takeaway-item">
+              <span className="status status--good">Works</span>
+              <p>
+                <strong className="ink">A word with nothing to name.</strong> When the two worlds differ, the
+                language can describe a thing the watcher never sees. In a test where the watcher’s world has no
+                stone, the search left the stone’s word unmatched and matched everything else correctly: 62% of
+                sentences exactly right on the facts both worlds share. That is what the proposal’s overlap sweep
+                (H4) needs. It was a pair used to develop the method, so it doesn’t count as confirmation.
+              </p>
+            </div>
+            <div className="takeaway-item">
               <span className="status status--warn">First signs</span>
               <p>
                 <strong className="ink">Confusions that follow the world.</strong> The places lie on a path that
@@ -515,58 +559,128 @@ function GridVideo() {
   )
 }
 
+function MainWorlds() {
+  return (
+    <section id="worlds" className="section section--tinted">
+      <div className="container stack-40">
+        <div className="section-head section-head--wide">
+          <Eyebrow tone="amber">The main experiment</Eyebrow>
+          <h2 className="h2 h2--lg">A new world with three symmetries, each with a switch.</h2>
+          <p className="lede">
+            The main runs use a world built for them, not the pilot. Its symmetries are computed before any model is
+            trained: exactly eight relabellings leave every rule unchanged, every combination of the three below. Each
+            can be broken on its own, at a chosen strength, while the others stay exact. That is what lets the
+            experiment test where the errors fall, not just whether there are any.
+          </p>
+        </div>
+        <div className="worlds">
+          <RingWorld />
+          <ul className="symmetries">
+            {SYMMETRIES.map((x) => (
+              <li key={x.name} className="symmetry">
+                <span className="symmetry__pair mono">{x.pair}</span>
+                <span className="symmetry__name">{x.name}</span>
+                <span className="symmetry__body">{x.body}</span>
+                <span className="symmetry__switch"><span className="muted">Switch:</span> {x.switch}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="conditions" role="table" aria-label="Main conditions">
+          <div className="conditions__row conditions__row--head" role="row">
+            <span role="columnheader">Condition</span>
+            <span role="columnheader">What it tests</span>
+            <span role="columnheader">Pairs</span>
+          </div>
+          {CONDITIONS.map((c) => (
+            <div key={c.name} className="conditions__row" role="row">
+              <span className="conditions__name" role="cell">{c.name}</span>
+              <span className="conditions__what" role="cell">{c.what}</span>
+              <span className="conditions__pairs mono" role="cell">{c.pairs}</span>
+            </div>
+          ))}
+        </div>
+        <p className="small muted">
+          A pair is one independently generated corpus pair with its own two models: the unit every test counts.
+          Pair numbers come from a power analysis; the full design is in the <a href={PREREG}>pre-registration</a>.
+        </p>
+      </div>
+    </section>
+  )
+}
+
 function Next() {
+  const current = PHASES.find((p) => p.status === 'now')
   return (
     <section id="next" className="section">
       <div className="container stack-48">
         <div className="section-head section-head--wide">
           <Eyebrow tone="ice">What’s next</Eyebrow>
-          <h2 className="h2 h2--lg">Five gated phases. The first two are done.</h2>
-          <p className="lede">No phase starts until the one before it passes its gate.</p>
+          <h2 className="h2 h2--lg">Phase {current.n} of {PHASES.length}: freezing the method and publishing the predictions.</h2>
+          <p className="lede">Five phases, each with a gate. None starts until the one before it has passed.</p>
         </div>
-        <ol className="phases">
+
+        <ol className="roadmap" aria-label="Project phases">
           {PHASES.map((p) => (
-            <li key={p.n} className={`phase phase--${p.status}`}>
-              <span className="phase__n mono">{p.n}</span>
-              <div>
-                <div className="phase__title">
-                  {p.title}
-                  {p.status === 'done' && <span className="status status--good">Complete</span>}
-                  {p.status === 'next' && <span className="status status--warn">Next</span>}
-                  {p.status === 'now' && <span className="status status--warn">Under way</span>}
-                </div>
-                <p className="phase__body">{p.body}</p>
+            <li key={p.n} className={`roadmap__step roadmap__step--${p.status}`}>
+              <div className="roadmap__top">
+                <span className="roadmap__n mono">{p.n}</span>
+                <span className="roadmap__status mono">
+                  {p.status === 'done' ? 'Complete' : p.status === 'now' ? 'Under way' : 'To come'}
+                </span>
               </div>
+              <h3 className="roadmap__title">{p.title}</h3>
+              <p className="roadmap__body">{p.body}</p>
+              {p.gate && <p className="roadmap__gate"><span className="muted">Gate:</span> {p.gate}</p>}
             </li>
           ))}
         </ol>
-        <div className="callout">
-          <Eyebrow tone="ice">What the literature check found</Eyebrow>
-          <p>
-            Two 2026 papers establish the principle behind H3 in simpler settings.{' '}
-            <a href="https://arxiv.org/abs/2611.11460">Syrota et al.</a> prove that aligning two models of the same
-            data, with no pairs, works exactly when the data breaks every symmetry.{' '}
-            <a href="https://arxiv.org/abs/2608.27651">Xu &amp; Kanan</a> show the same limit in experiments. Neither
-            covers two modalities that share a world but no data, symmetries that come from how a world changes, or
-            near-symmetries. A third, <a href="https://arxiv.org/abs/2610.39302">Balestriero &amp; LeCun</a>, proves
-            a cross-modal version for one kind of model, up to a rotation; models like ours, which predict the next
-            word or frame, are in their words “a prediction to test rather than a corollary”. So the design is still
-            new, and H3 tests whether a proven limit carries over, with a graded prediction no proof makes. The{' '}
-            <a href={LIT_REVIEW}>literature review</a> covers 36 sources, every one read beyond its abstract and
-            quoted from its own text, and the <a href={`${PROPOSAL}#how-this-proposal-came-to-be`}>proposal</a> lists
-            every change.
-          </p>
-        </div>
-        <div className="callout">
-          <Eyebrow tone="amber">Open issues carried forward</Eyebrow>
-          <ul className="plain-list">
-            <li>On grid video the search’s final choice swaps object words that the world barely tells apart (entry 85). Whether noise or a bias settles such near-ties needs more pairs.</li>
-            <li>Confirmed on two fresh pairs from lists of facts (entry 87). On grid video, the frozen search chose the true reading on two fresh pairs and decoded 80.5% and 77.4% (entries 112-113); with no trained models it decodes 0.2% and 0.03%, and with a lookup table for the world model 74.7% and 72.1% (entry 114).</li>
-            <li>The pairs used to develop the method can’t confirm it. Once it is frozen, it runs once on fresh pairs, as the pilot’s did.</li>
-            <li>Still to build in this phase: the cipher, scrambled-world and grammar-only controls, and a cheaper grid search, before the method is re-frozen and the pre-registration published. Built: the main worlds, the calibration world and the symmetry-free world.</li>
-            <li>A richer world, to give the trained frame model room to show what it adds.</li>
-            <li>Done: every order of the twins is searched; both observation formats sort their units into kinds from their own statistics; hunger is learned on grid video without marking who acted; a search runs twice as fast with exactly the same results (entries 58-85); grid frames are redrawn from their facts, sentences may report the latest step, and objects are followed exactly (entries 99-107).</li>
+
+        <div className="nowpanel">
+          <div className="nowpanel__head">
+            <Eyebrow tone="amber">Phase {current.n}, step by step</Eyebrow>
+          </div>
+          <ul className="checklist">
+            {NOW_ITEMS.map((x) => (
+              <li key={x.text} className={`checklist__item checklist__item--${x.state}`}>
+                <span className="checklist__mark" aria-hidden="true" />
+                <span>
+                  <span className="sr-only">
+                    {x.state === 'done' ? 'Done: ' : x.state === 'now' ? 'In progress: ' : 'To do: '}
+                  </span>
+                  {x.text}
+                </span>
+              </li>
+            ))}
           </ul>
+        </div>
+
+        <div className="nextgrid">
+          <div className="nextcard">
+            <Eyebrow tone="ice">Open questions</Eyebrow>
+            <ul className="nextcard__list">
+              {OPEN_QUESTIONS.map((q) => <li key={q}>{q}</li>)}
+            </ul>
+          </div>
+          <div className="nextcard">
+            <Eyebrow tone="ice">What the literature says</Eyebrow>
+            <p>
+              Two 2026 papers establish the principle behind H3 in simpler settings.{' '}
+              <a href="https://arxiv.org/abs/2611.11460">Syrota et al.</a> prove that aligning two models of the same
+              data, with no pairs, works exactly when the data breaks every symmetry, and{' '}
+              <a href="https://arxiv.org/abs/2608.27651">Xu &amp; Kanan</a> show the same limit in experiments.{' '}
+              <a href="https://arxiv.org/abs/2610.39302">Balestriero &amp; LeCun</a> prove a version across
+              modalities for one kind of model, up to a rotation. Their sequel, published on 30 November, aligns real
+              modalities with as few as ten examples, but{' '}
+              <a href="https://arxiv.org/abs/2611.41696">reports</a> that with none, matching “barely aligns” them.
+            </p>
+            <p>
+              None of these predicts which things get confused, under symmetries that come from how a world changes,
+              with no paired examples at all. That is this project’s regime. The{' '}
+              <a href={LIT_REVIEW}>literature review</a> covers 37 sources, each read beyond its abstract and quoted
+              from its own text.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -578,7 +692,7 @@ function Documents() {
     { href: PROPOSAL, title: 'The proposal', body: 'The design of record. The second version, rewritten after the pilot and the literature check.', tag: 'Read online' },
     { href: PROPOSAL_DOCX, title: 'The proposal, as a Word document', body: 'Same content, for printing or sharing.', tag: '.docx' },
     { href: LOG, title: 'The research log', body: 'Every experiment in order, with why, how, result and meaning.', tag: `${entries.length} entries` },
-    { href: LIT_REVIEW, title: 'The literature review', body: 'Every source checked for novelty, how much of each was read, and what it changed.', tag: '33 sources' },
+    { href: LIT_REVIEW, title: 'The literature review', body: 'Every source checked for novelty, how much of each was read, and what it changed.', tag: '37 sources' },
     { href: PREREG, title: 'The pre-registration', body: 'Predictions, tests and thresholds, fixed and published before the main experiments run.', tag: 'In preparation' },
     { href: REPO_URL, title: 'The code', body: 'Simulator, renderers, models, alignment and scoring. Every run is reproducible from its record.', tag: 'GitHub' },
   ]
@@ -617,6 +731,7 @@ export default function Project() {
       <Hypotheses />
       <GridVideo />
       <Standing />
+      <MainWorlds />
       <Next />
       <Documents />
     </>
