@@ -568,5 +568,20 @@
   "n": 114,
   "title": "The grid controls on fresh pairs 3 and 4: with no trained model, grid video decodes almost nothing; a lookup table in place of the world model costs about 6 points",
   "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 115,
+  "title": "A cheaper grid search (decision 32): fork the long fit variants from the short ones (1.8 times faster, same results); stopping split trials early and reusing the normaliser both fail",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 116,
+  "title": "Exact speed-ups make a grid search about 3 times cheaper; the GPU drift comes from the word counts' atomic additions",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 117,
+  "title": "The re-freeze: the sorted sampler fails its test; a second seed for the leading finalists (decision 37); confirmations and the calibration world",
+  "session": "Session 8: the frozen grid method on fresh pairs"
  }
 ]
