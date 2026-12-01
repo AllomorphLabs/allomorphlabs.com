@@ -20,7 +20,7 @@ taught us.
 
 ## Where we are now
 
-*(Updated as the work moves on. Last updated after experiment 112.)*
+*(Updated as the work moves on. Last updated after experiment 116.)*
 
 **Phase 3, grid video and state vectors with nothing hand-written (entries 56-106).**
 - Both observation formats find their structure from their own statistics, and the words'
@@ -66,6 +66,12 @@ time, and decodes 77.4% exactly** (entry 113); the runner-up was the mirror imag
 **With no trained model (the co-occurrence control) the same search decodes 0.2% on pair 3 and
 0.03% on pair 4; with a lookup table in place of the world model it decodes 74.7% on pair 3
 and 72.1% on pair 4** (entry 114): the trained world model adds about 5-6 points.
+**Forking the long fit variants from the short ones makes a grid search 1.8 times cheaper with
+the same results; stopping split trials early and reusing the normaliser both fail; a full fit
+on the GPU drifts by up to about 0.5 in selection score between runs** (entry 115).
+**Exact speed-ups (fused split-step kernels, reused split trials, fewer waits for the GPU)
+make a grid search about 3 times cheaper; the drift comes from the word counts' atomic
+additions, which a `deterministic` setting fixes** (entry 116).
 
 | Step | Pair 1 | Pair 2 | Entry |
 |---|---|---|---|
@@ -3198,3 +3204,192 @@ trained models, none tuned on or looked at.
     but the result fits ties that can fall either way.
   - Its selection scores barely separate its readings (-3.83 to -3.88 against the method's spread
     of 51.8 to 53.4 on this pair), so raw statistics give the search little to choose by.
+
+**115. A cheaper grid search (decision 32): fork the long fit variants from the short ones (1.8 times faster, same results); stopping split trials early and reusing the normaliser both fail.**
+- *Why:* a full grid search takes 8-9 hours on one pair, and the main conditions need many. The
+  speed-ups had to leave the result meaningfully the same, keep all four fit variants, and be
+  checked on CPU before GPU, on tuning pairs 1 and 2 only.
+- *Do the four fit variants matter?* Each variant fitted alone under the true matching on a tuning
+  pair (`configs/tuning/one-variant-*.yaml`). Pair 1: plain 85.2% (the four-variant search's pick
+  gave 86.0%, entry 111), agent-only edits 55.0%, both changes 48.7%. Pair 2: agent-only edits
+  67.0%, against 83.2% for the variant its selection score prefers (both changes). Each pair needs
+  a different variant, so dropping variants would cost accuracy; all four stay.
+- *Where the time goes* (a profile of one fit on pair 2, `runs/queue/profile-split-pair2.prof`):
+  the split step is 73% of the fit, and 98% of the split step is one function, the latent model's
+  log-likelihood (`latent._loglik`), which is arithmetic on the GPU rather than waiting or
+  overhead.
+- *Stopping hopeless split trials early.* Every split trial's score at every fitting round was
+  recorded (`LATENT_TRACE`, resumed from pair 1's saved state before the split step, for the
+  agent-only-edits and both-changes variants): 384 trials, 44 accepted, 16,836 rounds. A rule stops
+  a trial once even a large multiple of the gain its recent rounds suggest is still to come can't
+  lift it past the score to beat (`scripts/diagnostics/early_stop_rules.py`). No rule tried is
+  safe: even at 1,000 times the predicted gain, 8 trials that went on to be accepted would have
+  been stopped. Accepted trials often climb slowly and then jump; the most extreme needed a factor
+  of 4,225 to survive. **Ruled out.**
+- *Reusing the normaliser* (`LATENT_REUSE=1`): at the true temperature, `_loglik` computes the
+  responsibilities from the log-likelihood it has just computed instead of a second log-sum-exp.
+  Equal in exact arithmetic, not in rounding. On pair 1 (agent-only edits, resumed before the
+  split): 23% faster (900 s against 1,170 s for the fit), 56.5% against 55.0%, final split score
+  112.521991 against 112.521927, but 24 of 192 trials were accepted differently. The committed
+  code run twice from the same saved state gives bit-identical trials, decisions and scores
+  (`runs/traces/trace-edits-pair1.jsonl`, `repeat-edits-pair1.jsonl`), so the difference is the
+  change, not noise. **A method change: off, and not used.**
+- *Forking the long variants* (`fork_variants`): variants 3 and 4 are variants 1 and 2 run for 19
+  iterations instead of 16, with exact objects switched on from iteration 16. Their first 16
+  iterations are the same computation, so each now continues from its short twin's saved state.
+  Exact on the CPU (a test compares all four variants' selection scores). On the GPU, pair 2 with
+  its true matching only (`configs/tuning/fork-check-{off,on}.yaml`):
+
+  | Variant | Forking off | Forking on |
+  |---|---|---|
+  | 1: plain (never forked) | 52.0148 | 52.2907 |
+  | 2: agent-only edits (never forked) | 52.7640 | 52.2786 |
+  | 3: exact objects from 16 (forked from 1) | 52.5874 | 53.0826 |
+  | 4: both (forked from 2) | 52.6340 | 52.8821 |
+  | Time | 6,480 s | 3,625 s (1.79 times faster) |
+
+  Variants 1 and 2 run the same code in both runs, yet differ by up to 0.49: a full fit on the GPU
+  doesn't reproduce itself. The two logs agree to the last digit for two iterations and part at
+  the fourth decimal in iteration 3 (-5.3626 against -5.3624); by the split step the gap is 1.4
+  (112.15 against 113.53). A fit resumed from a saved state does reproduce exactly (above), so
+  the drift comes from the early iterations. The forked variants differ by no more than the
+  unforked ones. **Exact in method, adopted:** `configs/tuning/frozen-spare-words-fast.yaml` is
+  `frozen-spare-words.yaml` with forking on, and the overlap test pair's search (decision 35)
+  runs with it.
+- *Meaning:*
+  - **Forking makes a grid search about 1.8 times cheaper with nothing else changed.** It belongs
+    in the re-frozen method (decision 32).
+  - **A full fit on the GPU doesn't reproduce itself,** by up to about 0.5 in selection score on
+    one pair, enough here to change which variant was chosen (variant 2 in one run, 3 in the
+    other). The variants are often closer together than that. Results must be read across
+    independent pairs, as the proposal already requires, never to the fourth decimal of one run.
+    Where the early-iteration drift comes from is not yet known.
+  - The split step's arithmetic is now the cost to attack; ideas not yet tried include merging
+    `_loglik`'s steps into fewer GPU operations, which must stay exact to be used without a
+    method test.
+
+**116. Exact speed-ups make a grid search about 3 times cheaper; the GPU drift comes from the word counts' atomic additions.**
+- *Why:* the main conditions run the frozen method many times, and nothing can change after
+  pre-registration, so every speed-up had to be found now (decision 32). Rule as in entry 115: a
+  change counts as exact only if it gives bit-identical results, checked against the committed
+  code (a git worktree of it) on the CPU and on the GPU at real sizes; anything else is a method
+  change. Tuning pairs only.
+- *Interruptions:* Windows Update restarted the PC at 05:47 (installing 26H2), killing the
+  overlap search on its 4th finalist (finalists 1-3 kept in `decipher-split-killed-0547`); the
+  queue runner died at 09:09 from a console interrupt and now runs hidden. The overlap search is
+  held until the method is settled.
+- *The split step* (profiled on a real step: N=13,503 summaries, K=23,183 views; one EM iteration
+  read the 2,048 x 23,183 chunk matrices about 35 times, and the GPU idled about 30% of the time):
+  - `_loglik`'s arithmetic restructured (halving moved onto the small terms; at temperature 1 an
+    intermediate reused): 113 to 88 ms a call.
+  - Repeated split trials reused: a third of the edits variant's trials on pair 1 repeated an
+    earlier one exactly (same fact, move and starting fit; 8.5% for the both variant).
+  - The M-step's three linear-algebra error checks, each a wait for the GPU, made at the wait the
+    convergence test already makes (`solve_ex`, `cholesky_ex`, `inv_ex`: the same kernels).
+  - The element-wise chains fused into three GPU kernels compiled at run time (PyTorch's
+    jiterator), with both log-sum-exps written out as `torch.logsumexp` computes them; their
+    maxima are shared exactly (adding a number rounds monotonically): 111 to 44 ms a call (2.5x).
+  - All bit-identical: on the CPU and GPU at full size, and on real data, where pair 1's split
+    step (edits variant, from its saved state) repeats the committed run's 192 trials, decisions
+    and scores exactly (`runs/traces/fused2-edits-pair1.jsonl`; fit 52.5289, 55.0% as before).
+    Its time: about 915 s committed, 295 s now (3.1x). During it the GPU is 97% busy (132 W,
+    80 C).
+- *The particle filter:* about nine waits for the GPU per sentence step removed (a Python-list
+  index in the unit views, a per-step check for real sentences, a masked write, the update's mask
+  selection), and the emissions' five element-wise passes fused into one. A filter pass from pair
+  1's saved state gives the committed code's log-likelihood and particle paths bit for bit
+  (`scripts/diagnostics/filter_exact.py`), in 30 s against 36 s. A profile of the pass
+  (`filter_profile.py`) puts 71% of its time in the frame model's sampler, 7% in its context, 6%
+  in the emissions, 5% in the edits' probabilities.
+- *The sampler:* multiplying only the sampled part of the frame isn't bit-identical (the GPU's
+  matrix library adds the terms in other groups for other lengths) and isn't faster, so it was
+  dropped (`sampler_prefix.py`). With its hidden units sorted by degree (`sampler_order:
+  degree`), each value multiplies only the units known so far: 86.9 to 52.5 ms a call (1.65x), the
+  same samples to six decimals given the same draws, but other rounding, so a method change. Under
+  test on the tuning pairs (entry 117), with `sort_episodes`: fit and selection episodes batched by
+  length, which raises the share of filter steps doing real work from 68% to 81%.
+- *Training:* the language model found its sentence ends one episode at a time, about 32 waits
+  for the GPU a step; now one, and batches are copied without waiting. 174 to 134 ms a step over
+  400 steps with two validations (1.3x); the frame model is unchanged (43 ms). The language model
+  had always stopped at its 60-minute limit (42,594 steps on pair 3, 50,823 on lured pair 1), so
+  it now trains for a fixed 50,000 steps (decision 36).
+- *The GPU drift:* two CPU runs with different hash seeds agree exactly through 4 iterations, so it
+  is the GPU's. From one saved state, a filter pass reproduces itself exactly, but one EM update of
+  the same paths doesn't: the word counts are added with `index_add_`, whose atomic additions
+  finish in any order. With PyTorch's deterministic mode two 4-iteration fits agree exactly
+  (selection -4.8114 both times, against -4.8143 and -4.8125 without), but take 40% longer (167
+  against 121 s), as it slows every indexed write. The `deterministic` setting switches only the
+  word counts' additions (the two updates, the role-class pooling, the lookup table's weights);
+  under test.
+- *Running jobs side by side* was dropped: with the GPU busy almost all the time it would gain
+  little.
+- *Meaning:*
+  - **With forking (entry 115) and these exact changes, a grid search takes about 3.7 hours
+    against 11.2, and a grid pair about 5 hours against 13.5; the main experiment about 790
+    GPU-hours against about 1,900.** If the sorted sampler and length batching pass entry 117's
+    test, about 3 hours a search and 690 GPU-hours.
+  - **A fit can be made to reproduce itself exactly**, at almost no cost, by adding the word
+    counts in a fixed order; that makes reruns from a config, seeds and commit exact again.
+  - Every exact change is on by default (the plain code paths remain for the CPU and for checks);
+    the three method options are off by default and enter only with the re-freeze.
+
+**117. The re-freeze: the sorted sampler fails its test; a second seed for the leading finalists (decision 37); confirmations and the calibration world.**
+- *Why:* entry 116 left two method options under test (the sorted sampler, length batching) and
+  showed single fits are fragile. The method had to be settled, confirmed on tuning pairs, and
+  checked on the calibration world before the pre-registration is published.
+- *Single fits are a lottery on pair 1:* the plain variant under the true matching, committed
+  sampler, seeds 0, 1 and 2: 85.2%, 20.0% and 19.1% (selection scores 53.14, 50.53, 50.79). The
+  fits that fail lose one fact for good (A's place, or B's hunger). The selection score tells them
+  apart. With the sorted sampler, seeds 0 and 1: 53.0% (52.47) and 20.0% (50.59).
+- *A bad seed can cost a search its true reading:* a finalist's four variants are two independent
+  fits (forking continues variants 3 and 4 from 1 and 2). In the frozen search on fresh pair 4
+  (entry 113), the true reading's plain path (53.78, 54.37) would have lost to the mirror image
+  (54.42) had its edits path failed; on pair 3 it would still have won (by 0.29). A seed failure
+  that hands the search the mirror would look like a symmetry confusion, which H3 counts. Hence
+  decision 37 (Shane): the two leading finalists are fitted again from a second seed
+  (`reseed_top: 2`, about 1.1 hours a search).
+- *The sorted sampler* (pair 2, true matching, four variants; scored):
+
+  | Run | Selection score | Exact up to symmetry |
+  |---|---|---|
+  | Committed sampler, run 1 (`fork-check-off`) | 52.76 | 71.3% |
+  | Committed sampler, run 2 (`fork-check-on`) | 53.08 | 70.2% |
+  | Sorted sampler (`sorted-fork-check`) | 52.91 | 64.3% (B's hunger 0.75) |
+
+  The agreed rule (Shane) was to adopt it only if its accuracy and selection score fell within
+  the two baseline runs' spread. Its selection score does, its accuracy is 6 points below, so it
+  is left out, though seed-like chance can't be ruled out from one run. It would have saved about
+  70 GPU-hours.
+- *The GPU drift is fixed:* two 4-iteration fits with `deterministic: true` give bit-identical
+  saved states (all 5 tensors) and the same selection score (-4.8145 both), in 122-123 s against
+  121 s without; two without differ in every tensor. On in the re-frozen configs.
+- *Length batching* (`sort_episodes`, the same test, `sortonly-fork-check`): selection score
+  52.92, within the spread; exact up to symmetry 62.9%, below it (B's hunger 0.745 again). Left
+  out by the same rule. Both changes only alter the filter's random paths, and both reached the
+  same partial reading of B's hunger near 63-64%, so pair 2's four-variant result itself depends on
+  chance and the two baseline runs may have been the lucky ones; the seed fragility decision 37
+  addresses. The frozen grid config is `configs/grid-frozen-v2.yaml` without either option.
+- *Gates, fixed before any of their results (Shane, 1 December, 14:30):*
+  - Overlap pair (`confirm-v2` on `pilot-grid-overlap-facts` pair 1): passes if the selected
+    reading matches every observed thing and place correctly and leaves the stone's word
+    unmatched. Accuracy reported, not gated.
+  - Tuning pair 1 (`confirm-v2`): passes if the search selects the true reading (up to the
+    agents' swap). Accuracy reported, not gated: a first version also required 80%, which seed
+    luck alone could fail (about one seed in three succeeds on this pair), and the gate is there to
+    catch a broken method.
+  - Both pass: the calibration searches are released. Either fails: they stay held, and the
+    failing confirmation is rerun with the previous frozen config (`tuning/frozen-spare-words-fast`)
+    as a diagnostic.
+  - State vectors (lured pair 0): pass if the search selects the true reading; gates only the
+    state-vector freeze.
+  - Calibration check (calibration pairs 0-2, the frozen grid config): passes if the frozen method
+    selects the true reading (up to symmetry) on at least 2 of the 3 pairs. Failing it blocks
+    registration until the cause is understood.
+- *Gate 1, the overlap pair: passed* (`runs/pilot-grid-overlap-facts/pair-001/align/confirm-v2`,
+  238 minutes). The search selected finalist 4 (selection score 52.05, seed 0; the second seed
+  of the two leaders scored lower, 51.83 and 51.77, and the first fits were kept). Its reading
+  matches A, B, the glass and the apple to their own words and leaves the stone's word (`denag`)
+  unmatched (checked against the hidden key), with every place right. On the facts both worlds
+  share it decodes 62.4% of sentences exactly (chance 0.08%): places 0.96 and 0.98, glass 0.94,
+  apple 0.99, A's hunger 0.74, B's hunger 0.97. The other finalists decode 0-8%. Spare words work
+  where an entity is truly missing.
