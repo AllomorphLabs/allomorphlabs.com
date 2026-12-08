@@ -38,7 +38,7 @@ The site never invents its numbers. Everything about Project 01 comes from the [
 
 - **Documents:** `npm run sync` copies `docs/proposal.md` and `docs/alignment-attempts.md` into `src/content/` and indexes the log's entries. Don't edit `src/content/` by hand.
 - **Pilot data:** from the research repo, `uv run python scripts/export_site_data.py ../allomorphlabs.com/src/data` writes `results.json` (every pair's results and controls, and the restart variance) and `sample.json` (real held-out sentences from pair 2, decoded, beside the truth).
-- **Word version of the proposal:** `public/proposals/` holds the .docx. Rebuild it whenever `docs/proposal.md` changes.
+- **PDFs of the proposal and the pre-registration:** `public/proposals/` holds them, built by `scripts/build-pdf.py` (needs Windows with Word) in the design of `scripts/reference-style.docx`. Rebuild them whenever `docs/proposal.md` or `docs/preregistration.md` changes.
 
 ## Where things live
 
@@ -46,7 +46,7 @@ The site never invents its numbers. Everything about Project 01 comes from the [
 |---|---|
 | `index.html`, `research/`, `about/` | Page shells (generated; see above) |
 | `public/favicon.svg` | Split-circle mark used as the favicon |
-| `public/proposals/` | Research proposals as Word documents |
+| `public/proposals/` | The proposal and the pre-registration as PDFs |
 | `src/index.css` | Base styles: colour tokens, type, buttons, hero, cards, the twins demo |
 | `src/site.css` | Styles for the multi-page site: figures, explorer, charts, documents |
 | `src/main.jsx` | Loads the page named in `<body data-page>` |

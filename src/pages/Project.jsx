@@ -12,7 +12,7 @@ import { Eyebrow } from '../components/shared.jsx'
 import entries from '../content/log-index.json'
 import results from '../data/results.json'
 import sample from '../data/sample.json'
-import { LIT_REVIEW, LOG, PREREG, PROPOSAL, PROPOSAL_DOCX, REPO_URL, logEntry } from '../site/links.js'
+import { LIT_REVIEW, LOG, PREREG, PROPOSAL, PROPOSAL_PDF, REPO_URL, logEntry } from '../site/links.js'
 import { mean, pct } from '../site/format.js'
 
 const confirm = results.find((r) => r.role === 'confirmation')
@@ -690,10 +690,10 @@ function Next() {
 function Documents() {
   const DOCS = [
     { href: PROPOSAL, title: 'The proposal', body: 'The design of record. The second version, rewritten after the pilot and the literature check.', tag: 'Read online' },
-    { href: PROPOSAL_DOCX, title: 'The proposal, as a Word document', body: 'Same content, for printing or sharing.', tag: '.docx' },
+    { href: PROPOSAL_PDF, title: 'The proposal, as a PDF', body: 'Same content, for printing or sharing.', tag: 'PDF' },
     { href: LOG, title: 'The research log', body: 'Every experiment in order, with why, how, result and meaning.', tag: `${entries.length} entries` },
     { href: LIT_REVIEW, title: 'The literature review', body: 'Every source checked for novelty, how much of each was read, and what it changed.', tag: '37 sources' },
-    { href: PREREG, title: 'The pre-registration', body: 'Predictions, tests and thresholds, fixed and published before the main experiments run.', tag: 'In preparation' },
+    { href: PREREG, title: 'The pre-registration', body: 'Predictions, tests and thresholds, fixed and published before the main experiments run.', tag: 'Registered on OSF' },
     { href: REPO_URL, title: 'The code', body: 'Simulator, renderers, models, alignment and scoring. Every run is reproducible from its record.', tag: 'GitHub' },
   ]
   return (
