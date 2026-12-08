@@ -1,9 +1,9 @@
 import { Eyebrow } from '../components/shared.jsx'
-import { EMAIL, LOG, PROJECT, PROPOSAL } from '../site/links.js'
+import { EMAIL, LOG, PREREG_DOI, PREREG_OSF, PREREG_PDF, PROJECT, REPO_URL } from '../site/links.js'
 
-// The pre-registration's home. Until it is published this page says what it will fix and why,
-// all taken from the proposal's analysis plan; nothing here is a registered prediction yet.
-const WILL_FIX = [
+// The pre-registration's home: where it is registered, and what it fixes and why. The registered
+// document itself is the PDF and the OSF registration; this page summarises it.
+const FIXES = [
   {
     title: 'The worlds and their symmetries',
     body: 'Each world’s exact symmetries and near-symmetries, computed in advance, with each near-symmetry’s violation rate and symmetry cost, and a check that every symmetry survives both the language and the video renderer.',
@@ -18,7 +18,7 @@ const WILL_FIX = [
   },
   {
     title: 'The sample sizes',
-    body: 'At least 10 independent pairs per condition, with the final number set by a power analysis built on the pilot’s variance between pairs. Conditions testing an exact symmetry need more: 132 pairs on state vectors, for 80% power with exact binomial tests across the world’s three exact symmetries, with the same prediction also tested across words and pictures on the grid-video pairs.',
+    body: '392 independent pairs in all, 10 to 15 per condition, fixed in advance. The exact-symmetry test needs more: 132 pairs on state vectors, for 80% power with exact binomial tests across the world’s three exact symmetries. Every registered pair is run and reported; none is stopped early or added on the basis of results.',
   },
   {
     title: 'The frozen method',
@@ -38,13 +38,13 @@ export default function Prereg() {
           <div className="section-head section-head--wide">
             <div className="tag-row">
               <Eyebrow tone="amber">Project 01 · Pre-registration</Eyebrow>
-              <span className="pill">In preparation · not yet published</span>
+              <span className="pill">Registered · 8 December 2026</span>
             </div>
             <h1 className="hero__title hero__title--page">Predictions, written down before the experiment runs</h1>
             <p className="hero__lede">
               The project’s main claim is that we can say in advance which mistakes an AI must make. That only means
-              something if the predictions are fixed and public before the main experiments run. This is where they
-              will be published.
+              something if the predictions are fixed and public before the main experiments run. They are: registered
+              on the Open Science Framework before any data from the main experiments existed.
             </p>
           </div>
         </div>
@@ -55,11 +55,15 @@ export default function Prereg() {
             <div className="callout">
               <Eyebrow>Status</Eyebrow>
               <p>
-                Not yet published, but drafted, with its design decisions settled; it waits only on the re-frozen
-                method. Writing it is part of phase 3, and publishing it is that phase’s gate: none of the
-                main conditions run until it is out. Until then, this page describes what it will contain, from the{' '}
-                <a href={`${PROPOSAL}#analysis-plan-and-success-criteria`}>proposal’s analysis plan</a>. The work
-                leading up to it is in the <a href={LOG}>research log</a>.
+                Registered on 8 December 2026 on the Open Science Framework, public from the start:{' '}
+                <a href={PREREG_OSF}>osf.io/39xfh</a> (DOI {PREREG_DOI}). The method it uses is frozen in the code,
+                tagged <code>prereg-v1</code> in the <a href={REPO_URL}>repository</a>, and it passed checks on newly
+                generated data before registration. The main experiments run next; the work leading up to it is in
+                the <a href={LOG}>research log</a>.
+              </p>
+              <p>
+                <a className="btn btn--small" href={PREREG_PDF}>Read the pre-registration (PDF)</a>{' '}
+                <a className="btn btn--ghost btn--small" href={PREREG_OSF}>The registration on OSF</a>
               </p>
             </div>
             <div className="prose">
@@ -70,10 +74,10 @@ export default function Prereg() {
                 tests and thresholds down first, and publishing them, removes that freedom. A failed prediction then
                 counts as a failure. We follow the model of the NeurIPS pre-registration trials of 2020 and 2021.
               </p>
-              <h2>What it will fix</h2>
+              <h2>What it fixes</h2>
             </div>
             <ol className="prereg-list">
-              {WILL_FIX.map((x) => (
+              {FIXES.map((x) => (
                 <li key={x.title}>
                   <h3 className="h3">{x.title}</h3>
                   <p>{x.body}</p>
@@ -89,7 +93,7 @@ export default function Prereg() {
               </p>
             </div>
             <p className="small muted">
-              Comments on the design before it is fixed are welcome: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+              Questions about the design are welcome: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
             </p>
           </div>
         </div>

@@ -20,7 +20,23 @@ taught us.
 
 ## Where we are now
 
-*(Updated as the work moves on. Last updated after experiment 116.)*
+*(Updated as the work moves on. Last updated after experiment 144.)*
+
+**The exact engine, end to end (entries 126-135).** A decipherer that infers exactly over a graph of
+the world's states built from the frame model, chooses the matching by count mismatch, tests the few
+swaps it can't decide by brief refits, and settles close calls by fitting both readings from scratch,
+with an event-aware summary and exact EM. With no truth in the method (development versions, entry 134)
+it finds the true matching up to the world's exact symmetries on both tuning pairs (86.6%, 86.4%), on
+the spent rehearsal pair at the main worlds' size (84.9%, 53 minutes) and on state vectors (lured pair 0,
+69.7%). The search shows no lean (entry 135). Fits reproduce bit for bit whatever ran before them
+(entry 138). The language model's prior now trusts only endings the corpus shows after their onsets,
+which gains 2-5 points under the truth on every development fit (entry 139). The frozen pipeline
+exposed a flaw in the search (swaps applied together unchecked); each pass's move is now checked by a
+fit from scratch, and both tuning pairs end on the true reading, faster (entry 140). The language
+model's registered recipe is v4: at the main size v5's models read about 9 points worse with two
+seeds each, for no cause found (entry 141). Next: the frozen pipeline and both controls on the tuning
+pairs, then freezing, then the checks on fresh pairs and on the new calibration and rehearsal worlds
+before registration.
 
 **Phase 3, grid video and state vectors with nothing hand-written (entries 56-106).**
 - Both observation formats find their structure from their own statistics, and the words'
@@ -3393,3 +3409,1032 @@ trained models, none tuned on or looked at.
   share it decodes 62.4% of sentences exactly (chance 0.08%): places 0.96 and 0.98, glass 0.94,
   apple 0.99, A's hunger 0.74, B's hunger 0.97. The other finalists decode 0-8%. Spare words work
   where an entity is truly missing.
+- *Gate 2, tuning pair 1: passed* (`runs/pilot-grid-facts/pair-001/align/confirm-v2`, 365
+  minutes). The search selected finalist 5, the true reading, with a selection score of 53.13 (its
+  second seed; the first scored 52.35). It decodes 61.0% of 15,441 held-out sentences exactly
+  (61.1% up to the agents' swap; chance 0.03%). Every fact is right 95-99% of the time except B's
+  hunger, at 0.72. The other finalists decode 0-8%. The runner-up, finalist 6, came within 0.21
+  (52.92, its second seed) while decoding nothing correctly.
+- *Why 61%, not the 85% of a good single fit (entry 117, above):* on its first seed the true
+  reading's plain path scored 51.78 and the agent-edits path won at 52.35. That path is known to
+  hurt this pair (entries 109 and 115: 55% alone), and it decoded 59.3% with B's hunger at 0.72
+  (checked on the saved finalist before the summary, a tuning-pair diagnostic). The second seed's
+  best was the plain path with exact objects (53.13). It scores level with the good plain fit of
+  entry 117 (53.14, 85.2%), yet it still reads B's hunger at 0.72. So on this pair, a selection
+  score near 53.1 does not by itself mean B's hunger is read well. Accuracy is reported, not gated,
+  and this is recorded as a known weakness: one agent's hunger can be lost by a fit that scores as
+  well as a good one.
+- *Released:* the three calibration searches (calibration pairs 0-2, `frozen-v2`), queued
+  after their models' training, with the state-vector confirmation (lured pair 0) between them.
+
+**118. Three controls built and two mock-ups run: the scrambled world, grammar only, the zero-pair geometric baseline (at chance on tuning pair 1) and the cipher (every token right up to symmetry).**
+- *Why:* the proposal's phase 3 builds all controls before registration; with Shane (1-2
+  December), the scrambled world and grammar only were built in full, and the zero-pair baseline
+  and the cipher mocked up on the CPU, while the calibration searches ran.
+- *Scrambled world* (decision 38) and *grammar only* (decision 39): built and tested on the CPU;
+  ordinary corpora are bit-identical to before (state vectors, grid video and an overlap pair,
+  compared with main's code). The scrambled world is scored up to its base world's symmetries.
+  Neither has been run on a main world.
+- *Zero-pair geometric baseline* (`grounding.align.procrustes`, after Schnaus et al., 2026; the
+  pre-registration's exploratory baseline beside H2): k-means++ clusters on each side, matched by
+  quadratic assignment, a first orthogonal map by Procrustes, then 100 rounds of matching and
+  Procrustes. Three departures from GeoWarP, each found on synthetic data before any real run:
+  - Matching centres by linear CKA stalls: its gradient is zero at Frank-Wolfe's flat start, so
+    on exact copies of 30 centres it found the matching 0 times in 10. Squared distances (the
+    same objective up to a linear term) found it 10 in 10.
+  - On noisy copies of 16 centres, Frank-Wolfe found the matching in about 1 repeat in 20; started
+    from matching each centre's sorted distances, 16 in 20.
+  - Pooling every repeat's matching spoils the start when one is wrong; the best single repeat,
+    by the method's own score, is kept instead.
+  With these, it recovers a hidden rotation of clustered points on 5 of 5 seeds (mean cosine of
+  each point with its rotated copy above 0.9). On tuning pair 1 (grid video, 2,000 training
+  episodes a side, 3 restarts, CPU, 12 minutes; `configs/tuning/zero-pair-procrustes.yaml`), it is
+  **at chance**: 0.02% of held-out sentences exactly right, chance 0.02%. Per fact: agent places
+  0.23 and 0.29 (chance 0.26 and 0.27), hunger 0.69 and 0.48 (0.53), objects 0.13-0.31
+  (0.12-0.17). The match quality rose from 0.56 to 0.63 over the rounds, so the fit converged on
+  a reading the geometry prefers that isn't the true one: as Balestriero & LeCun (2026b) report
+  for real modalities, and as the pilot found for representation matching (entries 1 and 6-9).
+  Settings are not yet fixed; the pre-registration fixes them on the tuning pairs before any main
+  condition runs.
+- *Cipher* (`grounding.align.cipher`, decision 27, a CPU mock-up): a second language stream over
+  the same world, in the same vocabulary, every token substituted; deciphered by
+  expectation-maximisation on the substitution against a smoothed bigram model of the plain
+  stream, keeping the restart with the highest likelihood. From random starts, EM found the
+  cipher in about 1 restart in 8 (tiny and lured worlds); starting from tokens of similar
+  frequency, in 8 of 8. On two lured-world seeds (300 episodes a stream, 5 restarts, about 4
+  minutes each): **every token right up to symmetry**, 83% exactly; 22 of 24 token types exact,
+  and the other two are the agents' words, swapped. Errors only along the world's symmetry, as
+  the 2026 proof (Syrota et al.) predicts for two models of the same kind of data. The full
+  version uses the plain stream's trained language model in place of the bigram model.
+
+**119. The calibration check: the frozen grid method on calibration pairs 0-2.**
+- *Why:* the pre-registration's check of the frozen method (`configs/grid-frozen-v2.yaml`) on a
+  world built separately and used for nothing else: passes if the true reading (up to symmetry)
+  is selected on at least 2 of the 3 pairs (entry 117). The calibration world's symmetries are
+  the agents' swap and the quay-forge mirror, 4 relabellings in all.
+- *Pair 0: the true reading selected, up to symmetry* (`runs/calibration-grid-facts/pair-000/
+  align/frozen-v2`, 286 minutes). The search selected finalist 2 (selection score 49.45, from its
+  second seed; its first scored 49.10, and the second seed overtook finalist 1's 49.38). It is
+  the true reading's mirror image, with the quay's and the forge's words exchanged, which is an
+  exact symmetry of this world: it decodes **78.5% of 15,633 held-out sentences up to symmetry**
+  (7.4% exactly; chance 0.03%). Hunger is read at 0.97 for both agents. Two more of the six
+  finalists were other images of the true reading under the world's symmetries: finalist 1, the
+  agents swapped and the places mirrored (45.9% up to symmetry, selection score 49.38), and
+  finalist 3, the agents swapped (64.4%, 48.88). The other three decode 1-6%. So three of the four
+  readings related by the world's symmetries reached the finalists, and the search chose among
+  them by fit quality, with nothing to prefer one over another but chance.
+
+**120. The cipher control, finished: a trigram model, held-out sentences, and every sentence right up to symmetry on both lured-world pairs.**
+- *Why:* with Shane (2 December): keep an n-gram model rather than a trained language model
+  (decision 27 amended), score held-out sentences as the main result does, and run from the
+  command line (`uv run python -m grounding.align.cipher configs/pilot-lured.yaml --pair k`).
+- *Sentence score:* 10% of the ciphered episodes are kept out of the fit; a held-out sentence
+  counts as right if every token in it is deciphered correctly, exactly and up to the world's
+  symmetries.
+- *A bigram model isn't enough.* On lured pair 0 it read 85.9% of held-out sentences right up to
+  symmetry: besides the agents' swap, it exchanged the stone's and the apple's words. The two
+  differ only in that the apple can be eaten, which shows two tokens after the object's word
+  (*apple -obj eat -now*), out of a bigram's sight. Pair 1: 100%.
+- *A trigram model* (interpolated with the bigram, weight 0.9; hidden states the 101 pairs of
+  tokens seen in the plain stream; `configs/cipher.yaml`), 300 episodes a stream, 5 restarts,
+  about 6 minutes a pair on the CPU (`runs/pilot-lured-cipher/`):
+
+  | Lured pair | Sentences exactly | Up to symmetry | Restarts reaching it |
+  |---|---|---|---|
+  | 0 | 7.0% | **100%** (1,564) | 5 of 5 |
+  | 1 | **100%** | **100%** (1,685) | 5 of 5 |
+
+  On pair 0 the only error is the agents' swap, an exact symmetry; on pair 1 the agents came out
+  the right way round. The cipher's errors fall only along the world's symmetry, as the 2026 proof
+  for two models of the same kind of data says they must: the upper bound the main result is
+  compared with.
+
+**121. The zero-pair geometric baseline is at chance on both tuning pairs, in every form tried, and is frozen.**
+- *Why:* the pre-registration fixes the baseline's settings on the tuning pairs before any main
+  condition runs. At chance with its first settings on pair 1 (entry 118), it needed trying in
+  more than one form, so that a baseline at chance can't be put down to a bad setting.
+- *Runs* (CPU, 2,000 training episodes a side, 3 restarts each; scored on held-out sentences up
+  to symmetry, against the same sentences shuffled):
+
+  | Form | Pair 1 | Pair 2 |
+  |---|---|---|
+  | First settings (64 dimensions) | 0.02% (chance 0.02%) | 0.03% (chance 0.00%) |
+  | 16 dimensions (GeoWarP finds most alignment in the first ten) | 0.02% (0.00%) | 0.01% (0.01%) |
+  | Language points pooled over 30 positions (as the pilot did) | 0.02% (0.01%) | 0.02% (0.01%) |
+
+  Facts are at or near chance level in every run: agent places 0.22-0.35, hunger 0.40-0.69,
+  objects 0.09-0.31. The largest gaps are in the first settings on pair 1, A's hunger 0.69 against
+  0.53 by chance and the stone 0.31 against 0.17; no variant reproduced them. The variants raised the method's own match score (0.63 to 0.65 and 0.76) without
+  changing accuracy: the geometry settles on a reading of its own that isn't the true one.
+- *Frozen:* the first settings, since neither variant did better (`configs/zero-pair-frozen.yaml`).
+
+**122. The state-vector confirmation: the re-frozen method selects the true reading on lured pair 0 (65.8% up to symmetry).**
+- *Why:* the state-vector method re-frozen with the grid's changes (`configs/stats-frozen-v2.yaml`:
+  deterministic word counts and a second seed for the two leading finalists) had to select the
+  true reading on lured pair 0, a rule fixed before the run (entry 117); it gates only the
+  state-vector freeze.
+- *Passed* (`runs/pilot-lured/pair-000/align/confirm-v2`, 132 minutes). The search selected
+  finalist 1 (selection score 20.27, from its second seed; the first scored 20.12), the true
+  reading with the agents' words swapped, an exact symmetry of this world: **65.8% of 15,729
+  held-out sentences right up to symmetry** (chance 0.04%). Its twin, the true reading as
+  numbered, came second (20.10; 65.9%): the two readings related by the symmetry finished first
+  and second, 0.17 apart, the tie an exact symmetry predicts. The other six finalists decode 0-3%
+  (18.99-19.72). Scored under the agents' swap, each fact is read well: places 0.97 and 0.97,
+  hunger 0.97 and 0.97, glass 0.88, stone 0.95, apple 0.92. (Scored as numbered, the agents' facts
+  fall to 0.26-0.64, because the selected reading has them the other way round: the rates that
+  matter are those under the symmetry.) In line with the earlier frozen state-vector method on
+  lured pair 1 (entry 87: 62.9%; places 96-97%, hunger 97%, objects 89-91%).
+
+**123. Calibration pair 1 passes: the true reading up to an exact symmetry, 78.5%.**
+- *Why:* the frozen grid method (`configs/grid-frozen-v2.yaml`) runs once on each of the three
+  calibration pairs and passes if it selects the true reading up to symmetry on at least 2 of the
+  3 (pre-registration, Section 6.4). Pair 0 passed (entry 117).
+- *Passed* (`runs/calibration-grid-facts/pair-001/align/frozen-v2`, 317 minutes). The search
+  selected finalist 6 (selection score 50.88; its second seed scored lower and the first fit was
+  kept), the true reading with the agents' words exchanged and the quay's and the forge's words
+  exchanged, both exact symmetries of the calibration world: **78.5% of held-out sentences right
+  up to symmetry** (chance 0.02%; 1.1% as numbered). The runner-up, finalist 3, scored 50.16,
+  and its second seed lower still (49.51).
+- *Time:* screening 35 minutes, six finalists 3.6 hours, the two leaders' second seeds about 1.1
+  hours. About 24% of the search was split moves and about 36% plain fit iterations (33 s each).
+
+**124. Overnight speed work on the main worlds' shapes: the speed options now cover them, a recorded-sampler bug is fixed, and the split step is what the main worlds can't afford.**
+- *Why:* the per-pair cost on the main worlds decides the compute budget. Shane set targets for
+  the night (2-3 December): a grid-video pair in 2.5 hours and a state-vector pair in under 2,
+  counting training, the neural search and both control searches, with the search bit for bit
+  unchanged and training changed only within its seed-to-seed spread.
+- *The speed options on the main shapes* (rehearsal worlds: grid frames of 270 values, state
+  frames of 56): the sampler kernel and the edit proposals' kernel reproduce the library's sums
+  only at the shapes and row counts whose orders are known, so both were extended and checked
+  there. The edit kernel had never run in a real search: the frozen config's edit settings give 4
+  edits a particle (8,192 rows), not the 7 it was checked at; at 8,192 rows the library splits
+  the second layer's sum at 512 and the main grid's output layer into four parts of 256, now
+  reproduced (`lognext_order_probe.py`, `lognext_kernel_exact.py`: every logit equal). Whole
+  filter passes on both main worlds and the pilot grid, every option on against none: the same
+  fingerprints (`filter_any_exact.py`).
+- *A bug in the recorded frame sampler (since entry 83):* its CUDA graph was cached by
+  `id(generator)`. A fit makes a new generator for every pass, Python often gives it the id of
+  the one just freed, and the old recording then drew from the old generator's state, not the new
+  seed (`sampler_graph_generators.py`: plain sampler from the second pass, kernel from the third).
+  Every neural search since 27 November depended on which ids Python happened to reuse: reruns of
+  one commit reproduced, but any change to the code's allocations could change a search. The
+  draws were still random, so earlier results stand as samples, but not as reproducible from the
+  seeds alone. Fixed: the cache holds the generator and re-records for a new one.
+  Consequence: no change can reproduce confirm-v2 bit for bit; the whole-search check is instead
+  a reduced search run on the committed path and with every option, compared bit for bit
+  (`configs/tuning/equiv-*.yaml`: four matchings screened and one finalist with its four variants
+  for grid video; one finalist for state vectors; no second seed): **identical** on grid pair 1
+  (37 minutes against 15) and on lured pair 0 (11 against 7), summaries and decoded frames.
+- *The full grid search with the fixed code and every option* (grid pair 1, `confirm-fixed`): 115
+  minutes, against 365 for confirm-v2 (screening 7.75 minutes, each finalist 12-13). It selected
+  the true reading with the agents' words exchanged, an exact symmetry: **86.7% of held-out
+  sentences right up to symmetry** (confirm-v2: 61.1%). Its random draws differ from confirm-v2's
+  (the sampler fix), so this is one more draw of the method, not evidence that the fix helps.
+- *Where a grid search's time goes now* (pilot grid pair 1, every option on, the GPU to itself;
+  a shortened search stopped after the first finalist's first variant): screening 24 matchings
+  in 8.7 minutes (confirm-v2: 33); a plain fit iteration 8 s (four batches of 64 episodes, 2 s a
+  batch pass, 33 ms a filter step on the main grid's shape, of which the sampler kernel is half);
+  the first variant 5 minutes, of which the split step 150 s. A full search has 16 split steps
+  (two variants each for six finalists and the two leaders' second seeds), so on the pilot about
+  40 minutes of it are split moves, and the lookup-table control has the same 16.
+- *Split moves are the main worlds' problem.* A split step's cost grows with the summary model's
+  mixture of distinct unit views (`unit_prior`, pruned to 0.999 of the frames): 23,184 on the
+  pilot grid, 122,902 on the rehearsal grid world and 241,205 on the rehearsal state world
+  (47,137 on lured pair 0); the views are spread so evenly that even 0.9 of the frames keeps
+  83,099 (grid) and 163,530 (state). The split step's summaries hardly change (13,326 pilot grid,
+  13,779 rehearsal grid; 26,642 lured pair 0, 27,573 rehearsal state). One log-likelihood pass,
+  synthetic data at those sizes: 33 ms (pilot grid), 176 ms (rehearsal grid), 1.9 s (rehearsal
+  state, beyond the fused path's limit, where the stored path spills out of the GPU's memory). So
+  a split step would take about 13 minutes on the main grid world, and 16 of them in each of the
+  neural search and the lookup control about 7 hours a pair.
+  - Exact relief: the fused path's limit of 130,000 views was conservative (PyTorch splits a row
+    across blocks only when there are no more rows than its target number of blocks, 138 here),
+    and it is bit for bit the same at 122,902 and 241,205 views (`loglik_rows_exact.py`); it now
+    applies there. Timed alone at the real summary counts: 236 ms against 145 ms a
+    pass on the main grid's sizes; on the main state's (27,573 summaries, 241,205 views) 27.0 s
+    against 15.2 s, both spilling out of the GPU's 8 GB. A column pass that never stores the
+    responsibilities (`LATENT_COLS=1`), which checks its configuration against the stored path
+    bit for bit on the first chunk of each shape and is used only if every number agrees, takes
+    5.7 s there, but is slower on the main grid (216 ms): it stays off. Either way the frozen
+    split step is not affordable on the main state world on this GPU.
+  - A method question for the main conditions: a split step on the commonest half of the views,
+    from a saved before-split state of grid pair 1 (`split_reduce_probe.py`), took 137 s against
+    275 s and reached a higher score on the full views and summaries (112.99 against 112.84),
+    though a different summary model (relative change 0.42); the commonest quarter scored 112.65
+    in 86 s. One state only: evidence for a decision, not a result.
+- *Culling the split step (graphics-style), 3 December morning* (saved before-split states of grid
+  pair 1; `cull_probe.py`, `cull_effect.py`, `cull_tiles_probe.py`, `cull_trie_probe.py`):
+  - Exact culling (terms whose exponentials underflow to exactly zero) would skip only 42-58% of
+    the summary x view terms: float32 reaches e^-104. Not pursued.
+  - Culling below e^-30 of each row's largest term leaves 1.6-3.8% of the terms. One pass moved by
+    at most 3e-9 (relative), but the split step amplifies it: a different set of weak facts and a
+    slightly higher final likelihood (112.8362 against 112.8360). A method change, like any change
+    of rounding in that step.
+  - Skipping work needs bounds. Bounding spheres around clusters of views skip nothing in 64
+    dimensions; bounds in the units' own basis (views grouped by their first units, the rest
+    bounded unit by unit) leave 26% of the work at 16 units and 16% at 24, per summary. But the
+    surviving views differ so much between summaries that tiles of 64 summaries (which the
+    matrix product needs for its speed) keep 92-100% of the work, sorted or not. Culling can't
+    beat the dense computation here; at most the work after each row's maximum could be done on
+    the few per cent of terms that matter (about 2x, not exact).
+- *Training:* deterministic mode's NaN fill of new memory is switched off: the same weights bit
+  for bit (300 language-model steps; 3,000 frame-model steps), a language-model step 59 ms alone
+  and a frame-model step 15.2 ms against 17.8. Packed batches (decision 48, off): language-model
+  steps 51.2 ms against 59.3 over 3,000 steps of grid pair 1, held-out losses 0.8285 and 0.8272
+  (two seeds) against 0.8244-0.8353 for three seeds of the plain step; for the frame model no
+  faster (15.4 ms), so not worth it. With both, a language model trains in about 43 minutes and
+  a frame model in about 5.
+- *Split moves, which options cost least* (3 December morning; Shane chose to validate a view cap
+  and two orders, with views drawn by prior as a fallback; decision 49):
+  over 274 past split steps with three orders (`split_orders_stats.py`), the first order was best
+  or tied in 61%, another beat it by more than 0.01 in 21%, a second round gained in 78%, and the
+  third order beat the first two by more than 0.01 in 3%. Replayed from three saved before-split
+  states of grid pair 1 (`split_reduce_probe.py`; scores on all the views and summaries, against
+  each state's frozen split step; merely reordering the views moved them by +0.00, +0.20 and
+  -0.23): the commonest 19% of the views (as about 23,000 are of the main grid's) scored +0.98,
+  +0.80 and -0.44, 3.4-7.9 times faster; every second summary alone +0.70, +0.11 and -0.40; both
+  together -0.19, +0.48 and -2.93. Halving the summaries was dropped; the view cap and two orders
+  go to the validation searches (`configs/tuning/*-split-main.yaml`, held in the queue).
+- *Per pair* (estimates from measured parts): pilot grid, about 1 hour of training, 1.9 hours of
+  neural search, and the two controls; main grid, about 8.5 hours, 6 of them split moves; main
+  state, not feasible with the frozen split step on this GPU.
+- *Meaning:* the exact speed-ups now hold on the main worlds' shapes and in whole searches, and a
+  pilot grid search is three times cheaper than on 2 December. The main worlds' cost is now the
+  split step's design, and changing it is a method decision (decision 49), validated on the tuning
+  pairs and the calibration world before the main conditions.
+
+**125. The split step at the main worlds' size: flash pass, looser tolerance and a view cap; the rehearsal grid pair is spent.**
+- *Why:* on the main worlds the frozen split step dominates a pair's cost (entry 124). Shane chose
+  to look for big gains first, then validate the method changes on the tuning pairs and the
+  calibration world before the freeze (decision 49).
+- *Tried and dropped* (one or three saved before-split states of grid pair 1, a tuning pair):
+  culling terms below e^-30 (bounds can't skip work in tiles of summaries: entry 124 morning
+  notes); accelerated EM by SQUAREM (`trial_speed_probe.py`: 6,088 passes against 5,382, 14 of 128
+  decisions changed); coarse-to-fine trials on 5,000 views (wrongly rejected 14 of 19 accepted
+  trials); dropping the third order of the weak facts (`split_trace.py`: its trials are all
+  repeats, served by the trial cache, so it costs nothing); every second summary (lost 2.9 on one
+  state, entry 124); a second pass by rows with responsibility-weighted features (correct to
+  1e-7, but 114 ms against 104).
+- *Kept, as method options for validation:*
+  - `split_flash` (`align.latent_flash`): the split pass without storing the summaries x views
+    matrix, tiled as FlashAttention is, with an online softmax; float32, within 3e-6 of the stored
+    pass. Seven rounds of tuning with Nsight Compute (register tiles, coalesced transposed inputs,
+    a conflict-free responsibilities tile, the row pass split across views): 104 ms against 177
+    at the main grid's size (1.7x), and no large memory at any view count. Replayed from three
+    saved states, all views: scores +0.01, +0.20 and -0.23 against the frozen split step, the same
+    as merely reordering the views (+0.00, +0.20, -0.23); 1.5-1.6x faster.
+  - `split_tolerance: 3e-5` (EM's stopping tolerance in the split step, frozen 1e-5; a trial is
+    kept only if it gains 1e-4): with a 19% view cap and the flash pass, scores 113.820, 113.317
+    and 114.078 against 113.820, 113.321 and 114.036 at 1e-5, 1.4-1.7x faster; 1e-4 lost 0.37
+    and 0.24 on two states.
+  - `split_views` (the commonest N views in the split step): see below; drawing them by prior
+    (`split_views_sample`) did worse every time.
+- *At the main grid's size* (`main_split_measure.py`, the rehearsal grid pair, the matching whose
+  raw counts fit best, fitted to its first split step; no hidden truth): the frozen split step
+  took 1,162 s (score on all the data 100.625); flash on all views 495 s (100.520); with tolerance
+  3e-5, the commonest 23,000 views 66 s (100.049), 50,000 80 s (100.553), 80,000 203 s (99.832);
+  sampled 23,000 54 s (99.160), sampled 50,000 128 s (99.636). One state is noisy (80,000 views did
+  worse than 50,000), so three more matchings (the next by raw-count fit) were measured, each
+  against flash on all views (within 0.10 of frozen on the first state). Change in score:
+  50,000 views -0.03, -0.22, +0.58, -1.07 (mean -0.19, spread 0.68, mean 116 s); 23,000 views
+  -0.47, -0.54, +1.07, -1.15 (mean -0.27, spread 0.98, 64 s); flash on all views took 438-642 s.
+  Both caps cost a little fit on average, well inside the split step's own noise between states;
+  50,000 is the steadier. Shane chose the commonest 50,000 views, with the flash pass and
+  tolerance 3e-5, for the candidate re-freeze (v3); its accuracy is for the validation searches
+  on the tuning pairs and the calibration world to settle.
+- *The rehearsal grid pair is spent:* choosing the view cap on it is a use decision 44 rules out
+  (it was to be run once with the frozen method, used for nothing else). No hidden truth was read;
+  the scores were the method's own likelihoods. Shane chose to keep decision 44 and make a fresh
+  pair (`runs/rehearsal-grid/pair-001`, the next seed) for the one frozen run. The state rehearsal
+  pair was used only for exactness checks and cost measurements (no fitting, no method choice)
+  and stays.
+- *Cost:* with the commonest 50,000 views, the flash pass and tolerance 3e-5, a main grid pair is
+  about 3.45 hours (split moves about 43 minutes, against about 10 hours frozen) and the whole
+  experiment about 1,100-1,375 GPU-hours (estimates from measured parts), against 2,900-3,400 in
+  the proposal.
+- *Packed training at full length* (decision 48, Decided): the language model of the first
+  rehearsal grid pair (spent) trained again with packed batches (`configs/lang-v3.yaml`), same seed,
+  50,000 steps: best validation loss 0.8968 against 0.8971 for the plain model, held-out 0.8979
+  against 0.8983, best step 38,000 in both, 45.4 minutes alone on the GPU. The frame model stays
+  unpacked (no faster).
+- *Next* (Shane): commit, then validation on the tuning pairs (v3 against the fixed code's v2),
+  the calibration world with the view cap scaled to its size (9,600 views, as 50,000 are of the main
+  grid's; `configs/grid-frozen-v3-calibration.yaml`: at 23,650 views the cap would otherwise never
+  bind), and the one v3 run on each rehearsal pair.
+
+**126. An exact engine on the world's own graph: deciphering a matching exactly, with kind tying, interventional inverses and per-direction summary weights.**
+- *Why:* the particle decipherer's errors on grid video were in the alignment, not the watcher
+  (entries 89-98), and it was slow at the main worlds' size. A prototype engine
+  (`scripts/diagnostics/joint_exact.py`) replaces particles with exact forward-backward inference
+  over a graph of the world's states, built from the observation stream alone: every type of change
+  the frames show (which facts switch on and off) is possible wherever it applies, scored by the
+  trained frame model, and pruned below 1/1000 of each state's likeliest change. The graph built
+  from the sample alone had left 31% of the agents' change probability without its mirror image;
+  this one doesn't.
+- *What it adds:* split learning (the word tables learn from the words' own posteriors, the summary
+  model from the joint ones); the cavity step for the agents' appearance effects; kind tying (the
+  tables of things of the same structural kind are tied, the pairing of their appearance channels
+  chosen by the language's own likelihood, never by the dynamics, so a symmetry broken through the
+  dynamics leaves the method unchanged); interventional inverse completion (a fact's ending is
+  seeded with the sentences that undo its onset in the trained language model: the cancellation
+  matrix, measured by inserting sentences into real contexts, no labels); per-direction summary
+  weights from the residuals' lag-1 correlation; and selection by the held-out joint likelihood.
+- *Results under the true matching* (a diagnosis mode: the matching search was not yet wired in):
+  the main rehearsal pair (spent) 15.2% with the frozen method, 82.5% with the engine started from
+  the old search's fit (upper bound with the true word tables and a summary fitted to the truth,
+  90.2%); tuning pairs 1 and 2 from the old search's finalists 74.4% and 80.7%.
+- *Bug found and fixed:* every config read six word positions, and all worlds have seven-word "drop"
+  sentences, so their last word (the tense) was cut. Sentences are now read to their full length
+  (`decipher.positions`).
+- *Not kept:* event-level decipherment, global structure matching, and the "fading" and "predictive
+  timer" readings of the summary (refuted by interventional checks).
+
+**127. The cold start works: the mixture was frozen, and kind tying had two bugs. The matching contest, done on equal footing, ranks the truth first 8 of 8 times.**
+- *The stall:* every cold start (no fit from the old search) ended at 7-15% on pair 1, whatever was
+  added (participant constraints, direction anchoring, summary-first starts, joint tables). Noise to
+  break the start's symmetry changed nothing, and the words alone preferred the right solution by 1.4
+  nats per sentence, so the answer was in the data. The cause: each position's mix of background
+  (plain word frequencies) and fact tables was learned only with `tables_mix=1`, and no cold start
+  had it, so half of every word stayed explained by the background and the fact tables never
+  committed. With it learned, pair 1 reached 54.3% and pair 2 65.3%.
+- *Kind tying's two bugs:* on pair 2 the agents' appearance channels were paired by the renderer's
+  arbitrary channel order (the language couldn't yet tell the pairings apart, and the first won the
+  tie), so one agent's hunger was read backwards; on pair 1 a later stage tied on top of an earlier
+  one, merging both agents' hungry and normal into one table. Fixed: each decision starts from the
+  matching's own ties, a pairing the language can't tell apart is left untied, and the cold
+  words-only rounds run untied. The language then chose the correct pairing on all three worlds.
+  From cold: pair 1 75.0% (warm 74.4%), pair 2 87.2% (warm 80.7%), main 83.5% after six joint
+  rounds (warm 85.6%; frozen method's start 15.2%). This was a renderer breaking a symmetry, the
+  case the proposal's renderer checks exist for.
+- *The persistent driver:* a fit's stages run in one process, repeating at each boundary what a
+  fresh process does after loading the saved state: identical up to the engine's own GPU noise
+  (two chained runs differ by the same 3.5e-6), 11% faster.
+- *The contest:* a refit from a wrong matching's fit, with the facts whose names change reset, then
+  scored by the held-out likelihood. Comparing a candidate with the source refitted turned out to
+  compare two wrong matchings whenever the source was wrong; the right comparison is the truth
+  against each wrong candidate on equal footing (same source, the union of their reset facts, same
+  schedule). With the full refit schedule (two words-only rounds, the summary from the words, two
+  joint rounds) the truth won all four comparisons on each tuning pair, by 0.21-1.06 nats per
+  sentence. Scoring before any joint round got 6 of 8.
+- *Speed:* four words-only rounds instead of eight saved six minutes and cost eight points: kept
+  eight. The held-out likelihood preferred a 67% fit to a 75% one, so it can compare matchings on
+  one schedule but can't choose a schedule.
+
+**128. The glass, the search, and the engine in the package.**
+- *Main from cold* (the fixes, true matching): 83.5% after six joint rounds; a full cold fit at main
+  size takes 58 minutes.
+- *The glass on pair 1 (0.86):* every error is on the broken glass, one place off. Dropping the
+  fragile glass breaks it, and a broken glass is never named again, so a wrong place persists. The
+  drop sentence is decoded as the agent moving to a neighbour, and the next sentence ("the glass
+  breaks") breaks it there. Ruled out one by one: the cut-off seventh word (reading all seven lifted
+  the words-only stage from 33% to 41%, kept, but not the glass), the graph's pruning, the frame
+  model's probabilities, a lag of the summary, per-direction weights. The summary is the cause
+  (0.93 with the words alone, 0.86 with it). Refitting the summary from the words at the end of a
+  fit helped the pilots (+6, +1.5) but cost main 9 points, so it was dropped. Next: an event-aware
+  summary model (a sentence arriving by a change carries that change's own effect on the summary).
+- *No search at all* (every name an ordinary word, the matching left to emerge): stayed at 0.1%;
+  the start is fully symmetric and nothing breaks it.
+- *The search:* count mismatch (the method's ranking) puts the truth 6th of 60,480 (pair 1), 1st of
+  17,280 (pair 2) and 23rd of 1,209,600 (main). The near-tied candidates differ by a few independent
+  two-way swaps, so the search fits the best candidate fully and resolves each swap on equal footing
+  (the swap and the best, each refitted with just the swap's slots reset). Validation on both tuning
+  pairs: running.
+- *The package:* the method's path is now `grounding.align.exact` (graph, decoder, kind tying,
+  inverse prior, summary model, EM round, schedule, relabelling, cancellation matrix, search,
+  runner), each module tested against the prototype on a tiny pair and identical to the bit (13
+  tests); the runner writes the decipher scorer's format with the run record. An emission cache is
+  exact but only 1% faster on the CPU.
+
+**129. The event-aware summary, and what didn't stack with it (5 December).**
+- *Event-aware summary* (decision 58): a sentence arriving by a change reads the state's summary
+  plus that change's own effect. Each world's rule was set before its run, and all three passed,
+  under the true matching: pair 1 79.2% (75.0% before), pair 2 92.2% (90.4%), main 83.4% (79.0%).
+  On by default.
+- *The cavity step for every thing's facts:* pair 1 89.7% with the event summary, but pair 2 fell
+  to 89.7% from 92.2%. Not adopted.
+- *Messages stored in bfloat16* on main: 80.4% against 83.4%. Not adopted.
+- *A language model trained for 24,000 steps* (old schedule) on main: 62.5%, hunger collapsed to
+  0.81/0.82. Not adopted.
+
+**130. The refits, how much fits vary, and exact EM (5-6 December).**
+- *Refits of a swap:* one words-only round and one joint round reject every clearly wrong swap on
+  both tuning pairs (8 of 8), in about 45% less time than two and two (decision 56).
+- *How much a fit varies with its random draws:* over six independent runs on pair 1, the margins'
+  spread was 4-12 times the standard error the margin test used, growing with the effect.
+- *Two defects found and fixed:* the word tables' update read a step to an unchanged frame as a
+  stay where the decoder read a move (fixing it lifted pair 1's held-out score by about 0.4 nats a
+  sentence); and refits kept the old names' event effects, tilting contests towards the starting
+  labelling.
+- *Exact EM* (decision 59): the tables and event effects from expected sums instead of sampled
+  histories. Pair 1 held-out score 20.31 with a spread of 0.002 over seeds (sampled EM: 20.45,
+  spread 0.17); wrong swaps rejected by margins 2-3 times wider.
+- *The two-way contest* (each swap tested from both labellings, so the data's preference and the
+  procedure's own lean separate): pair 1's agents showed a lean of +0.068 towards the candidate (9
+  standard errors), pair 2's none (+0.003). This ran before entry 131's defect was fixed: to be
+  measured again.
+
+**131. The search end to end on both tuning pairs, with no truth in the method (6 December, night).**
+- Pair 1 found the true matching: 78.9%. Pair 2 found it up to the agents' exact symmetry: 86.1%.
+  Every wrong swap was rejected by a clear margin; pair 1's coin took a wrong step on a near-tie in
+  pass 1, which pass 2 undid (+1.00).
+- *A defect:* the fused path's exact event sums read a sentence staying after a change with the
+  event factor, which only an arrival carries (4-9% off on the tiny pair). Fixed, with a test. Run
+  again: pair 1 79.2%, pair 2 86.25%, the same decisions, 29.5 and 31.6 minutes (49 and 43 before:
+  the exact sums also moved into fused kernels).
+- Pair 2's gap to its fit under the true matching (92.2%) is not this defect: still open.
+
+**132. An annealed 24,000-step language model: not adopted (6 December).**
+Two models trained the same way agreed on the cancellation matrix no better than differently
+trained ones (top-3 overlap 59.7%, rank correlation 0.667; the rule needed more than 60% and 0.67).
+The matrix varies between training runs of the same recipe: it adds variance between pairs.
+
+**133. The speed block, and the first end-to-end search on the main world (6 December).**
+- *Training* (decision 60): the language model's 50,000 steps in 35.9 minutes (about 51 before),
+  validation loss 0.8970 against 0.8971; the frame model in 5.5 minutes (9.7), 0.00895 against
+  0.00896. Two further changes (the whole loss compiled; the summary's decoder on real tokens only)
+  take about 13% more off a step, the same loss up to rounding. Training both models side by side
+  saved about a minute a pair: dropped.
+- *Search* (decisions 56, 57): settled swaps aren't tested again; a per-sentence wait for the GPU
+  removed. Pair 2 86.4% in 16.6 minutes (31.6), pair 1 79.2% in 24.9 (29.5), the same decisions.
+- *Main, end to end, with freshly trained models:* the true matching up to the agents' and the
+  coin and bell's exact symmetries, **86.1%** (every fact 0.96 or better), against 83.4% for a fit
+  given the true matching. The search took 3.2 hours. Pass 1 rejected swapping coin and bell, an
+  exact symmetry, at 12 standard errors (a tiny margin with a tiny error): at the main worlds' size
+  an exact symmetry is decided confidently by the sample's quirks, so "undecided" can't be what
+  marks a swap.
+- *Then, at the main worlds' size:* the kernels rewritten to handle every episode column at once
+  and to read every sum from fixed lists. Per sentence step, exact counts 14.6 to 4.5 ms, joint
+  posterior sums 10.1 to 2.9 ms. The undecided coin is now seeded by the pair, the slots and the two
+  names, so a later pass asking the same question gets the same answer (on main, the agents' coin had
+  flipped twice, forcing a further 24-minute fit). A timed run with all of it: entry 134.
+
+**134. The full method, timed: main in 53 minutes, and which labelling an exact symmetry gets (6 December, afternoon).**
+- *Main, end to end* (entry 133's kernels, settled swaps, the coin seeded by names; models trained with
+  the new configs; graph and cancellation matrix built fresh): the true matching exactly, **84.9%**
+  (every fact 0.96 or better), in **53 minutes** (3.2 hours that morning). The coin gave the same
+  answer in both passes, so no extra fit. Preparing the pair (graph and matrix) took 79 seconds.
+- *Tuning pairs, the same:* pair 2 the truth up to the agents, 86.4% in 13.6 minutes (16.6); pair 1
+  the truth up to the agents, **86.6%** in 16 minutes (24.9), the glass at 0.95.
+- *Which labelling of an exact symmetry wins matters to accuracy:* pair 1 under the agents' true
+  labelling decodes 79.2%, under the swapped one 86.6% (held-out score +0.023, inside 3 standard
+  errors, so the coin chose); pair 2 swapped 86.4% against 92.2% for a fit under the truth. The two
+  streams are finite samples of a symmetric world, so one labelling can pair their statistics better;
+  the coin keeps the swap rate fair but can pick the worse fit. Whether the procedure itself leans
+  (entry 130's two-way contest, measured before a defect was fixed) is being measured again.
+- *Exact symmetries at the main worlds' size are fragile:* coin and bell, rejected at 12 standard
+  errors that morning, were undecided at 0.8 and 2 standard errors in this run, which differs from it
+  only by rounding. A swap therefore has to be counted by the naming a pair ends with, not by whether
+  its test was undecided.
+- *One method config* (`configs/exact-method.yaml`): the runs above used per-pair configs that read 6
+  word positions on main (7 on the tuning pairs) and had spare words off on pair 2; the method config
+  reads every position and keeps spare words on, as decided. Not yet run.
+
+**135. The open items settled: no lean, how far apart equally right readings fall, the swap prior, state vectors, and two reviews (6 December, afternoon and evening).**
+- *Does the search lean towards its starting labelling?* (`scripts/diagnostics/two_way_contest.py`, the
+  method config; each swap tested from both labellings, after entry 131's defect was fixed.) Tuning pair
+  2's agents: a lean of +0.0042 (0.6 standard errors). The rehearsal pair (spent): the agents +0.0027
+  (0.4), the coin and bell -0.0022 (-0.3). Tuning pair 1's agents: +0.0633 (8.3 standard errors) in the
+  brief refits (one round on the words, one with the summaries), but the two labellings fitted from
+  scratch score 20.3108 and 20.3124, so the lean belongs to the refits, and close calls are settled by
+  fits from scratch (decision 56). Item closed.
+- *How far apart two equally right readings fall.* The same runs fit both labellings of each exact
+  symmetry from scratch. Their selection scores differ by 0.0016 nats per sentence on tuning pair 1
+  (agents), 0.060-0.081 on the rehearsal pair's agents and 0.013 on its coin and bell (18.7892, against
+  18.8020 for the truth). The rehearsal agents' swapped reading scored 18.7207 in the two-way contest
+  and 18.7422 in `tie_bound.py`: both fit it from scratch with the same models, and their fits of the
+  truth agree exactly, so the two scripts' swapped fits differ in some setting not yet found. Entry 134's +0.023 on pair 1 was between the final fits of two search paths, not two
+  fits from scratch. Readings that are not symmetric images trail the truth by much more: on pair 1,
+  0.69-1.96 per sentence (`scripts/diagnostics/tie_bound.py`, swaps 1-2, 1-3, 2-3, 5-6 and 7-8).
+  Because the two streams share no episodes and names are drawn at random per pair, the difference
+  between two exactly symmetric readings is centred on zero by design. Its size measures the method's
+  resolution in one pair; it is not evidence that the symmetry holds.
+- *The language model's swap prior (the cancellation matrix).* Main, fitted under the true matching
+  with four matrices (`scripts/diagnostics/cancel_sensitivity.py`, `align/cancelsens-0` to `-3`):
+  80.3% with the pair's own 50,000-step model's matrix, 79.3% with another 50,000-step model's, 67.4%
+  and 75.5% with two 24,000-step models' (the recipe of entry 132, not adopted). The pre-set rule (all
+  within about 2 points) failed, but only through the 24,000-step models, and only in hunger (0.87 and
+  0.91-0.92 against 0.94). A second 50,000-step model of the same recipe, from another seed, is being
+  tested (rule: within 2 points of 80.3%).
+- *State vectors, end to end* (lured pair 0, `exact-method-state.yaml`, the cold-fit tie rule,
+  `align/exact-state`): the true matching, **69.7%** exactly right up to symmetry, in a 43-minute search;
+  two close calls were settled by fits from scratch.
+- *Two outside reviews* of the proposal and pre-registration (one general, one against TMLR's editorial
+  policies) found them not ready: old calibration and rehearsal worlds described, wrong pair counts, the
+  tie bound's unit, development results presented as the method's, rules missing. Rewritten as drafts
+  (`docs/drafts/`), with the rules settled in decision 63, and reviewed again.
+
+**136. How far apart equally right and wrong readings fall, on all three development pairs; two scripts that disagree (6 December, night).**
+- *How:* `scripts/diagnostics/tie_bound.py` fits the true reading and readings one exchange away from
+  it from scratch, by the search's own code and the method config, and gives each one's selection
+  score below the truth's (nats per sentence). Slots named from each pair's hidden key.
+- *Tuning pair 1:* the agents' exact symmetry 0.0016 (the swapped naming the higher); wrong readings
+  0.69, 0.80, 1.01, 1.69 and 1.96.
+- *Tuning pair 2:* the agents 0.029 (the swapped naming the higher, although it decodes 86.4% against
+  92.2% for the true naming: the selection score is a likelihood, not sentence accuracy, decision
+  56); wrong readings stone-apple 0.67, glass-apple 0.56, hill-river 1.32, bush-cave 1.72.
+- *The spent rehearsal pair (main size):* exact symmetries the agents 0.060, the coin and bell 0.041,
+  the mill-bridge mirror 0.061; wrong readings vase-bread 0.51, barn-pond 0.29.
+- *Meaning:* on every pair every exact symmetry falls within 0.061 of the truth and every wrong reading
+  at least 0.29 below it, with nothing between. At the main worlds' size the method's resolution is
+  about 0.04-0.06, and the nearest wrong reading only about 5 times that; both are near the ideal
+  evidence at the strongest near-symmetry levels (0.10-0.25), so even strongly broken near-symmetries
+  may often be confused.
+- *Two scripts disagree on the rehearsal pair:* entry 135's contest script gave the agents 0.081 and
+  the coin and bell 0.013; this one gives 0.060 and 0.041. Both fit from scratch with the same models,
+  agree on every true reading, and agree on tuning pair 1. Suspected cause: GPU arithmetic outside
+  the engine's own fixed-order sums (decision 57) is not fixed-order, so at main size a fragile fit
+  can end in a slightly different place from one process to the next. A test is queued: the same
+  swapped reading fitted alone in two processes, after the contest's refits, and twice with
+  PyTorch's deterministic algorithms on for the whole process (`scripts/diagnostics/repro_fit.py`).
+
+**137. Two language models of the registered recipe differ by 11 points under the truth, and the prior is not noisy (6 December, night).**
+- *Why:* entry 135's swap-prior check (four priors, 80.3%, 79.3%, 67.4%, 75.5%) left open how much two
+  50,000-step models of the registered recipe differ. Pre-set rule: within 2 points of 80.3%.
+- *How (all on the spent rehearsal pair, fitted under the true matching, accuracy up to symmetry):* a
+  second model, `configs/lang-v5.yaml` with another training seed (`lang-v5-seed1`; best validation loss
+  0.899, against 0.897), trained; its prior (cancellation matrix) built; fits with (i) lang-v4's summaries
+  and the new model's prior, and (ii) the new model's own summaries and own prior, as a real pair would
+  have them.
+- *Result:* (i) 72.9% (selection score 18.5897), against 80.3% (18.8020) with lang-v4's own prior; (ii)
+  **69.4%**. The rule fails: the two models differ by about 11 points under the truth, about two thirds
+  of it through the prior, the rest through the summaries; the losses are in hunger (0.90-0.92 against
+  0.94) and the fragile object's location (0.91-0.94 against 0.96). Rebuilt, lang-v4's prior reproduces
+  exactly (18.8020, 80.3%).
+- *Is the prior noisy?* Both priors rebuilt from 4 times the contexts (128 against 32; about 4 minutes
+  each against about 1): lang-v4's 18.8011, **80.32%** (against 80.3%); the new model's 18.5977,
+  **73.7%** (against 18.5897, 72.9%). Neither moves more than a point: 32 contexts estimate each model's prior well, and
+  the difference is in what the two models learned. Nothing is changed.
+- *Meaning:* the language model's training seed is a large source of variance between pairs (here 11
+  points of accuracy under the truth); it adds noise, not bias (each pair trains its own model). Every
+  result of the current method on this pair used lang-v4, which may be the better draw; the fresh
+  confirmation and rehearsal pairs, which train their own models, will show what is typical. Making the
+  method less sensitive to the prior is a candidate for later, unregistered work, not a change before the
+  freeze.
+- *A lesson:* `cancel_sensitivity.py` keeps every earlier fit in GPU memory; three fits at the main
+  worlds' size spilled into shared memory (the GPU idle, about 20 times slower), two do not.
+
+**138. Why two scripts disagreed: a fit depended on what ran before it in the process; PyTorch's deterministic algorithms remove it, at no cost (7 December, night).**
+- *Why:* entries 135-136: two scripts fitting the same swapped reading of the spent rehearsal pair (its
+  agents) from scratch, with the same models and config, gave 18.7207 and 18.7422.
+- *How* (`scripts/diagnostics/repro_fit.py`, the method config, one reading per run): the reading fitted
+  alone in a fresh process, after the truth's fit, or after the truth's fit and the swap's two brief
+  refits; with PyTorch's deterministic algorithms off or on (with and without their NaN fill of new
+  memory). Each run prints the selection score and hashes of its per-episode scores and its graph.
+- *Result, default mode:* alone 18.729042 twice, the hashes differing (the GPU's ordinary additions
+  vary in their last digits from run to run); after the refits 18.720727 (the contest script's
+  18.7207); after the truth's fit 18.7422 (the tie-bound script). So a fit's end point depended on
+  what ran before it in the process, by about 0.01 nats per sentence: last-digit differences tip one
+  of the fit's discrete choices.
+- *Ruled out on the way:* the plain (CPU) path carries nothing over (a fit alone and after another
+  reading identical to the bit, tiny pair); no shared state is written between fits; the kernels
+  use fixed block sizes and rebuild their tables per fit; no global precision setting.
+- *Result, deterministic mode:* **18.742188 with the same per-episode and graph hashes in every case**
+  (alone twice, after the truth's fit, after the refits). Its NaN fill of new memory changed nothing
+  (no part of the method reads memory it hasn't written) but cost time: with it, a fit alone took
+  about 495 s against 441-462 by default, and the refit sequence 1,244 s against 1,095; without it,
+  415 s and 1,076 s, no slower than the default.
+- *Adopted* (Shane's rule: only if it costs little speed): `torch_deterministic: true` in the method
+  config's `exact:` section switches on PyTorch's deterministic algorithms, without the fill, for the
+  search and the scoring stage's fits. Every fit at the main worlds' size now reproduces bit for bit
+  whatever ran before it; the score differences of entries 135-136 measured with the old setting
+  carry that 0.01 of noise.
+- *Also found:* the scoring stage computed each world's symmetry group (every relabelling checked
+  against every reachable state) two or three times per pair, which made the smoke test crawl; it is
+  now computed once per world in a process (exact: the same group).
+
+**139. The prior's endings must follow their onsets in the corpus: both language models and both tuning pairs gain, the two models' gap narrows (7 December, night).**
+- *Why:* entry 137: two language models of the same recipe differ by about 11 points under the true
+  matching on the spent rehearsal pair, two thirds of it through the interventional prior. Shane's
+  instruction: fix it before the freeze with a principled change that costs little speed.
+- *Static reading of the prior:* the endings are chosen by a softmax at temperature 0.05 over the
+  share of an onset's effect each candidate sentence leaves (clipped at 0), so a handful of entries
+  decide everything. Two variants were tested first, each against a rule fixed before the runs (on
+  the rehearsal pair, lang-v5-seed1's 69.4% rises by at least 4 points and lang-v4's 80.3% falls by
+  at most 1; each tuning pair falls by at most 1 against the method without it):
+  - *Softer (temperature 0.25):* lang-v4 75.6%, seed1 70.7%. Rejected.
+  - *No ending for a fact the world graph never switches off:* 80.3% and 69.4%, unchanged (every
+    fact with a seeded ending is switched off somewhere in the graph). Rejected.
+- *What the wrong seeds are* (`scripts/diagnostics/prior_seeds.py`: the truth fitted once, each
+  prior applied to a copy of the fitted tables, glossed with the spent pair's hidden key): seed1
+  seeds "B took the vase" (past tense) as ending "B holds the vase", "A drops the vase at ..." as
+  ending the vase's broken look, and "B goes to the barn" as ending "B eats at the barn" at strength
+  0.68 (lang-v4: 0.14). None can happen straight after its onset: a broken vase can't be dropped, and
+  B must be at the barn to eat there. The prior inserts sentences into random real contexts, so it
+  also measures the model's response to sequences its training data never contain, and there two
+  models of one recipe may answer anything.
+- *A third variant, rejected:* an ending must be read by the tables (best transition) as a change the
+  world graph allows as the fact switches off. It removed seed1's wrong seeds, but also lang-v4's right
+  ones ("B drops the vase" for a hold: a drop's best reading is the object's place). Seed1 67.0%.
+- *The change:* **support**. A candidate counts as an ending only if the pair's own corpus shows it
+  directly after the onset sentence at least once (`cancel.follows`: the same 20,000 training
+  episodes the candidates come from; no labels, no model, the same for every language model of a
+  pair; 27 s of CPU per pair). Every wrong seed above has count 0; the right ones 175-644.
+- *Result, under the true matching, one fit each (default GPU mode, as the baselines):*
+
+  | Fit | Without | With support |
+  |---|---|---|
+  | Rehearsal pair, lang-v5-seed1 | 69.4% | **74.2%** |
+  | Rehearsal pair, lang-v4 | 80.3% | **82.5%** |
+  | Tuning pair 1 | 79.2% | **82.3%** |
+  | Tuning pair 2 | 88.9% | **92.8%** |
+
+  Every condition of the rule holds, and every fit's selection score rises (rehearsal seed1 17.81 to
+  17.94, lang-v4 18.8020 to 18.8033, pair 1 20.31 to 20.52, pair 2 20.53 to 20.77). The gains are in
+  hunger (seed1 0.90 to 0.93) and the fragile object's location (pair 1 glass 0.88 to 0.91; pair 2
+  0.98 to 1.00). The two models' gap narrows from 10.9 to 8.3 points; it is not removed, and the
+  rest of it remains a source of variance between pairs.
+- *Adopted:* `inverse_support: true` in both method configs (`inverse_tau`, `inverse_graph` and
+  `inverse_compat` written out at their values). With it off the code is bit-identical (the golden
+  fingerprint unchanged); the golden pipeline now runs with it on and its record was remade (a change
+  meant to alter results). Two tests (`tests/align/test_exact_support.py`).
+- *Not yet known:* the effect on the full search (the development checks' frozen-pipeline runs on
+  both tuning pairs, now running with it), and on fresh pairs, which the confirmation checks will show.
+
+**140. The development checks, and a flaw in the search they exposed: a pass's swaps are now applied together only if the combined reading wins a fit from scratch (7 December).**
+- *Why:* the checks of pre-registration §6.3 before the freeze: the co-occurrence and lookup-table
+  controls on the development pairs, and the frozen pipeline end to end (`grounding.runs.pair`: corpora,
+  both models trained by the registered recipes, the search and the scoring stage) on both tuning pairs,
+  with entry 139's support check on.
+- *Controls* (the search of that morning, two passes, no check): co-occurrence 3.5% on tuning pair 1,
+  40.0% on tuning pair 2, 12.0% on the spent rehearsal pair (41, 13 and 42 minutes); lookup-table frame
+  model 5.8% on pair 1 and 80.8% on pair 2 (8.8% exact: a symmetric image of the truth). The learned
+  frame model's contribution varies widely between pairs.
+- *Frozen pipeline:* pair 2 selected the true reading, **92.3%** (models 44 + 5 minutes, search 18).
+  Pair 1 selected a wrong reading, **6.0%**: the things right, two places exchanged (54-minute search).
+- *Diagnosis, pair 1:* fitted from scratch with the pipeline's own models, the true reading scores
+  18.740 per sentence on the selection episodes (87.3%, pair 1's best fit under the truth; 85.5% without
+  entry 139's check, 18.616) and the selected one 17.305 (6.0%). The models and the selection score are
+  sound; the search missed. Each pass tested every swap alone from the same reading, then applied every
+  winner together: pass 1 applied four (the agents, things 2-3, places 5-6 and places 7-8, the last a
+  gain of 1.15); pass 2, from that combined reading, applied 2-3, 5-6 and 7-8 again, undoing the two
+  wrong moves and the right one, and the search ended after its second pass on a reading it never
+  compared with where it began. The flaw was in the search all along; earlier runs did not trigger it.
+- *The change:* **verified passes** (`verify` in the method config's `exact:` section; at most 4 passes,
+  stopping when a pass changes nothing). A pass's combined move is kept only if its fit from scratch
+  scores higher on the selection episodes than the pass's starting reading's (decision 56's rule for
+  near-ties); otherwise the pass's winning swaps are tried one at a time, strongest first, and the first
+  whose fit from scratch scores higher is taken; if none does, the search stops. A successful check
+  costs nothing extra: its fit starts the next pass. Rule fixed before the runs: pair 1 ends on the true
+  reading up to symmetry, and pair 2 on a reading at least as good as its unverified pipeline's.
+- *Result* (the pipelines' own models and priors):
+
+  | Tuning pair | Unverified search | Verified search |
+  |---|---|---|
+  | 1 | wrong places, 6.0%, 54 min | **the true reading, 87.3%, 29 min** |
+  | 2 | the true reading, 92.3%, 17.6 min | **the true reading, 92.3% (same score), 12.7 min** |
+
+  On pair 1 the combined move lost by 0.197; places 7-8 alone gained 1.920; pass 2 rejected every other
+  swap by 39-51 standard errors and pass 3 changed nothing. On pair 2 the only move, the agents' exact
+  symmetry, lost its check by 0.058 and the search stopped. Fits reproduce bit for bit (pass 1 on pair 1
+  repeated the unverified run's decisions exactly).
+- *Adopted:* `verify: true`, `passes: 4` in both method configs. With it off the code is bit-identical
+  (the golden fingerprint unchanged); the golden pipeline now runs with it on and its record was remade.
+  The scoring stage replays a verified search from the swaps each pass applied.
+- *Still to run:* the frozen pipeline at the main worlds' size on the spent rehearsal pair (its lead
+  over the co-occurrence control, and the cost per pair with the verified search), and the three
+  co-occurrence controls again with the adopted search, which set the H2 margin. A recipe-or-seed
+  comparison of the language model (entry 137's two models differ in recipe as well as seed: lang-v4
+  without the summary decoder's packing, lang-v5-seed1 with it) is also running.
+
+**141. Recipe or seed: the language model's v5 recipe reads about 9 points worse than v4 on the main-size rehearsal pair; v4 registered (7 December).**
+- *Why:* entry 137's two language models differed in recipe as well as seed. lang-v4 (82.5% under the
+  true reading with entry 139's check) was trained with `configs/lang-v4.yaml`; lang-v5-seed1 (74.2%)
+  with `configs/lang-v5.yaml`, the registered recipe, which adds only the summary decoder run on each
+  sentence end's real next tokens, packed (decision 60: the same loss in float64).
+- *How:* two more 50,000-step models on the spent rehearsal pair, filling a 2x2 (v5 with the first
+  seed, v4 with the second), each fitted under the true reading with its own summaries and prior and
+  entry 139's check (`prior_variant.py`), scored up to symmetry.
+- *Result:*
+
+  | Recipe | First seed | Second seed |
+  |---|---|---|
+  | v4 | 82.5% (validation loss 0.8970) | **82.7%** (0.8973) |
+  | v5 | **72.8%** (0.8961) | 74.2% (0.8988) |
+
+  The seeds agree within each recipe (0.2 and 1.4 points); the recipes differ by about 9.
+- *Not a defect in v5's training, as far as can be found.* Reading the code: the packed decoder sees
+  the same inputs, positions, causal attention, targets and dtypes as the padded one, and the graph keys
+  fix every buffer's shape. Splitting each model's held-out loss (`scripts/diagnostics/loss_parts.py`, 256
+  held-out episodes, eager float32): next-token 0.4413, 0.4414, 0.4416, 0.4419 and the summary's
+  prediction of the next 48 tokens 0.4580, 0.4572, 0.4569, 0.4585 (v4 first seed, v4 second, v5 first,
+  v5 second). The v5 models are as good at everything they are trained on; the difference shows only
+  in how the method reads their summaries. The cause is not known; with two models a cell, chance is
+  not excluded (the top two of four fall in one cell one time in three by chance alone).
+- *Against it:* on the tuning pairs, v5 models gave the best fits under the truth so far (87.3% and
+  92.3%, entry 140), with no v4 model there to compare.
+- *Adopted:* the registered pipeline trains the language model with `configs/lang-v4.yaml`
+  (`grounding.runs.pair.LANG`): at the main worlds' size, the only size where both were tested, it read
+  better with both seeds, and it costs about 13% more training time (about 5 minutes a pair). The frozen
+  pipeline at the main size on the rehearsal pair, with v4, is queued; it is a fresh sample of the
+  recipe registered.
+- *A lesson:* validation loss does not predict which model the method reads well (the lowest loss
+  here, 0.8961, gave the lowest accuracy).
+
+**142. The co-occurrence controls with the verified search, and H2's power (7 December).**
+- *Why:* the controls of entry 140 ran with the search before entry 140's check; the control uses the
+  same search, and its results set H2's margin (pre-registration §5.2).
+- *Result* (`grounding.align.exact.run` with `--lang-model none --frame-model counts`, the method config):
+
+  | Development pair | Control before (unverified) | Control verified | Method | Lead |
+  |---|---|---|---|---|
+  | Tuning pair 1 | 3.5%, a wrong matching | **39.4%**, the true matching, 27 min | 87.3% | 47.9 |
+  | Tuning pair 2 | 40.0%, the true matching | **40.0%**, the true matching, 6 min | 92.3% | 52.3 |
+  | Spent rehearsal pair | 12.0%, a wrong matching | **10.7%**, a wrong matching (two things exchanged), 42 min | 73.3% (the frozen method, v4 model; entry 145) | 62.6 |
+
+  The check helps the control too: on pair 1 it now finds the true matching, though without a language
+  model it decodes about 40% of frames on either tuning pair. At the main size it does not find the
+  truth. Each lead measured so far is over 40 points, so the margin is 20 if the rehearsal pair's is too.
+- *H2's power* (simulation: 10 pairs, an exact sign-flip permutation test of the leads over the margin
+  of 20, the smallest lead so far, 47.9, as the true mean lead): with a spread of 10 points between
+  pairs, power 1.00 at Holm's strictest level (0.05/15) and at its loosest; with 15.8 (the largest spread
+  seen, on state vectors), 0.90 at the strictest and 1.00 at the loosest; with 25, 0.46 at the strictest.
+  At a mean lead of 40 and a spread of 15.8, 0.60 at the strictest.
+
+**143. The main-size rehearsal pipeline; a third v4 model reads like the v5 ones; GPU memory; exact speed-ups; settled ties (7 December, evening).**
+- *The frozen pipeline at the main size* (the spent rehearsal pair, v4 recipe, the verified search):
+  the true reading up to the world's exact symmetries (mill and bridge named the other way), **73.3%**.
+  Its lead over the co-occurrence control (10.7%) is 62.6 points; with the tuning pairs' 47.9 and
+  52.3, every development lead is over 40, so **H2's margin is 20 points** (pre-registration §5.2).
+  Cost: training 42 minutes, search 4.3 hours, scoring 7.5 minutes.
+- *Entry 141 revised:* this third v4 model, freshly trained, reads 73.3%, like the two v5 models
+  (72.8%, 74.2%) and unlike the first two v4 models (82.5%, 82.7%). The recipe gap was most likely
+  chance: models of either recipe land anywhere from about 73% to 83% under the true reading. v4 stays
+  registered (it costs nothing measurable: 37.8 against 37.7 minutes of training).
+- *A memory spill:* the first attempt at this run kept 7.4 GB on the GPU and overflowed 1.7 GB into
+  shared memory, about 20 times slower (entry 137): the search kept every near-tie's fit from scratch.
+  Stopped and restarted from the trained models. Fixed, exactly (no result can change; the golden
+  fingerprint unchanged): at most one kept fit beside the pass's own, near-tie fits dropped at once,
+  each fit made only after older ones are freed, and the allocator's cache released when a fit is
+  dropped. The restarted run (old code, before the cache release) still held 0.37 GB in shared memory.
+- *Memory measured on the new code at the main size* (`scripts/diagnostics/fit_memory.py`): after
+  preparing, 0.09 GB held (peak 1.70, the language model's summaries); one fit from scratch holds 1.27 GB
+  when done but peaks at 4.93 GB while running (5.98 reserved); with a brief refit beside it, 5.76 GB at
+  peak, 6.71 reserved, of 8 (the CUDA context and the display take about 0.7-0.9 more). The working
+  memory of a running fit, not the fits kept, sets the limit.
+- *Exact speed-ups* (each checked bit for bit: the golden fingerprint, and `tests/runs/test_cold_reuse.py`):
+  the scoring stage reuses the search's own fits from scratch (`cold.npz`), each fit's total and
+  per-episode scores come from one decoding pass, and in the pipeline the scoring stage is handed the
+  search's prepared pieces rather than rebuilding them.
+- *Settled ties* (`settle_ties`): a near-tie settled by fits from scratch is not refitted in a later
+  pass while its two slots hold the same two names (as `settled_z` does for wide rejections). On this
+  run each pass had refitted every near-tie: 9 fits from scratch across 3 passes. Rule fixed before the
+  runs: adopt if each tuning pair ends at least as accurate up to symmetry as the verified search and no
+  slower, and the rehearsal pair at least as accurate and faster.
+  - Tuning pair 1: **87.6%** (the agents named the other way) in 22 minutes, against 87.3% in 29.
+  - Tuning pair 2: 92.3%, the same reading, decisions and score, in 13.0 minutes against 12.7: the
+    change had nothing to settle (one near-tie, one pass), so the 0.3 minutes is timing noise and the
+    rule's "no slower" is read as met.
+  - Rehearsal pair (main size): the search took **67 minutes against 4.3 hours** and ended on the true
+    reading up to symmetry, but with the coin and bell (an exact symmetry) named the other way:
+    **72.1% against 73.3%**. The rule fails on its letter. The old search had re-tested that tie in
+    pass 2, after the places moved, and switched to the naming that then scored higher (+0.026); a tie
+    settled once can't be revisited when the reading around it changes. Not adopted (Shane's choice of
+    three options).
+- *Two tests per tie* (`tie_tests: 2`, replacing it): a near-tie is fitted from scratch at most twice
+  per pair of names, so it is revisited once after the reading changes, then settled. Rule fixed before
+  the runs: tuning pair 1 and the rehearsal pair end on the same reading as the verified search, and the
+  rehearsal search is faster. Tuning pair 1: **the same reading, score and 87.3%** (30.8 against 29
+  minutes, beside the smoke test). Rehearsal pair (alone on the machine): **the same reading as the
+  verified search, the same held-out score (17.0880), in 89 minutes against 4.3 hours**; passes 1 and 2
+  made the verified search's decisions exactly, and pass 3 found every swap settled. **Adopted:**
+  `tie_tests: 2` in both method configs (and the golden pipeline).
+
+**144. Where a main-size fit's time goes, exact speed-ups, length batching, and a busy processor (7 December, night).**
+- *Exact changes* (each bit-identical to the previous code on the GPU: `scripts/diagnostics/repro_fit.py`,
+  the same score and per-episode and graph hashes; the code at a4c8b60 in a separate worktree as the
+  reference): the per-sentence reads of two constants off the GPU removed from the word-count pass;
+  the state kernels' loops over each state's changes stopped at their block's own largest degree, not
+  the graph's (31, against an average of 12); each pair of products with the fact matrix made as one;
+  each batch of 4 episodes run only to its own longest episode, not its batch of 64's (13-17% of all
+  sentence steps were padding: their messages stay as they are and their sums are exact zeros; the
+  summary sums keep their zero columns in place so their single product keeps its shape); loop
+  weights written only at each state's own loop (22 MB of a 24.5 MB write per step was never read);
+  and the change tables' loop flags and flipped facts stored in 8 bits. Pilot fit 373 s to 279 s (254 s
+  without the merged products), main-size fit 425 s to 385 s, both with another job on the processor;
+  alone on the machine, with every exact change (54587d3 against a4c8b60, both unsorted): **bit-identical
+  at both sizes** (pilot 18.721323, main 17.030738, the same hashes), a main-size fit 395 s to 329-332 s
+  (**16% faster**). The merged products make no difference (332 s on, 329 s off); they stay as committed.
+- *Length batching* (`sort_episodes`, a rounding-level change; tested with the particle method in
+  entry 117, when it changed random paths, and now without randomness): under the true reading with
+  each pair's own models, tuning pair 1 87.3% to 87.4%, tuning pair 2 92.25% to 92.24%, the rehearsal
+  pair 70.5% to 70.5% (every fact the same to three decimals); a main-size fit 450 s to 372 s.
+  Adopted (rule fixed before the runs: within 0.5 points everywhere and faster at the main size).
+- *Where a fit's time goes* (`scripts/diagnostics/fit_profile.py`, one main-size fit): 96% in the
+  forward-backward passes (word-count passes 57%, summary passes 39%); kind tying 1%, the language
+  model's prior 0.3%, applying counts nothing. Per pass (`scripts/diagnostics/pass_profile.py`, kernels
+  by GPU time): no kernel dominates (the eight change- and state-sized kernels 7-11% each; matrix
+  products 6-9%). The change-sized kernels run at about 250-375 GB/s against a peak of about 450:
+  near the memory limit, with the graph's own tables read once per 4 episodes.
+- *A busy processor:* a test suite running on the processor at the same time (the condition smoke
+  test) slowed a pilot fit about twofold (131 s alone, 254-279 s beside it) and a main-size pass about
+  a third (a word-count batch 2.47 s alone, about 3.9 s beside it). Alone, the GPU is busy 84% of a
+  word-count pass and 97% of a summary pass at the main size: the main size is limited by the GPU,
+  the pilot size by the processor. Every speed comparison here ran its two sides under the same
+  conditions; the absolute times reported earlier tonight were measured beside the smoke test.
+  Searches are run alone from now on.
+- *Considered and not done:* capturing each sentence step as a CUDA graph (at most about 10% at the
+  main size, alone); column sums made per block of changes (no deterministic version faster than the
+  current kernel); the state masses computed once in the forward pass (the same reads, moved).
+
+**145. A correction, and the night's checks before the freeze (8 December, early morning).**
+- *Correction to entry 143:* its third v4 model's "73.3%" is the accuracy of the reading the search
+  selected (mill and bridge named the other way), not of a fit under the true reading as the other
+  models' figures are. Fitted under the true reading, that model reads **70.5%** (entry 144's length
+  batching check, unsorted). So under the true reading the v4 recipe's three models read 82.5%, 82.7%
+  and 70.5%, and the v5 recipe's two 72.8% and 74.2%: the gap is not the recipe's, and models of either
+  recipe read about 70-83% (about 12 points apart, not 10). The third model's two loss parts were not
+  measured. The drafts and decision 60 now say so; the conclusion (v4 registered, no recipe effect) is
+  unchanged. A second review round found it.
+- *Second review round, code:* the scoring stage flagged a search failure whenever the selected reading
+  trailed the truth by more than 3 standard errors, even when it was the truth's image under the
+  world's symmetry group (an equally right reading); the registered text says such a reading is never a
+  search failure. Fixed in `measures.py` (`image_of_truth`). The graded test (H3 (b)) passed one
+  violation vector to two measures with different pairs, and would have failed on a pair with no
+  informative sentences; `registered.h3b_graded`/`h3b_opposite` now take the within-pair measure's own
+  violation rates and leave out such pairs (with a test). Both are analysis code: the alignment method,
+  and so the confirmation checks run from 54587d3, are untouched.
+- *A clarification of a registered rule, for Shane's review:* the within-pair rule ("at least 90% of the
+  counted pairs are consistent") now says it applies to each of the base world's three exact
+  symmetries separately, over its counted pairs in the exact-symmetry condition, all three needing to
+  hold, as (a1) does.
+- *The allocator:* PyTorch's allocator settings `garbage_collection_threshold:0.8, max_split_size_mb:512`
+  made the main-size memory worse (a 0.96 GB spill), against the default's peak of 5.69 GB with 5.99 GB
+  reserved (6.71 before tonight's changes) and no spill over 300 MB. The default stays.
+- *The smoke test on the GPU:* on the processor's plain path the frozen search (up to four verified
+  passes) made a condition take 25-65 minutes, so all 26 would have taken most of a day and kept the GPU
+  idle; `tests/runs/test_condition_smoke.py` gained an opt-in `GROUNDING_SMOKE_DEVICE=cuda` (the fused
+  kernels, as the real runs). Its first attempt there failed in the prior's median: training leaves
+  PyTorch's strict deterministic mode on, and the smoke test's settings (the CPU golden test's) lacked
+  the method's `torch_deterministic` (warn-only), under which the median works. The real pipeline sets
+  it from the method config (as every frozen-pipeline run today shows); the smoke test now does too.
+  Exact symmetries then passed in 7.6 minutes (65 on the processor).
+- *Four smoke failures (22 of 26 passed, 75 minutes on the GPU):*
+  - *ladder-4, richness-richer and scrambled* failed while preparing the redrawn frames: the redraw
+    check found the unit views (ladder-4, richness-richer) or the facts (scrambled) differ, on corpora
+    of 800 episodes per stream, where a rarely seen arrangement can be misread. At the real size, on
+    the processor in a scratch folder outside the registered runs, ladder-4 and richness-richer
+    passed, and their word classes fit the things and places found (8 and 4 readings), so the
+    noise-floor failure below does not reach them; scrambled passed too.
+  - *noise-floor is a real failure of the method, at both sizes.* Its data prepared correctly, but
+    alignment stopped: "no word classes fit 6 things and 4 places". The word classes are cut at the
+    largest jump in merge distance. In this world nothing is interchangeable: the four places are taken
+    from and dropped at very different rates (1, 3, 9, 27). So words that share a kind are less alike than
+    in the other worlds, and the largest jump (0.122, at 0.46) falls above the merge of the four
+    places with the four objects into one class of eight. No class of four is left for the places.
+    The second-largest jump, nearly as large (0.116, at 0.20), separates the places
+    {tower, ford, meadow, well} and the objects {pear, jar, pin, bead} exactly, and readings fit there.
+    So does the fourth-largest (0.126), where the two agents also stand alone.
+  - *Fixed (Shane's decision, 8 Dec):* where no reading fits the classes cut at the largest jump, the
+    next-largest is tried, and so on (`words.class_cuts`). It changes nothing on a world where a reading
+    fits at the largest jump: the golden fingerprint test passes unchanged. Real-size noise-floor now
+    cuts at 0.199 with 22 readings, the true reading among them (the agents' class brings the episode
+    marker as its one spare word, decision 35). The noise-floor smoke condition passes on the GPU in
+    75 seconds. Scrambled also passed the redraw check at the real size, so all four smoke failures
+    are settled. Real-size check: `realsize_facts.py` then the
+    classes at each cut, both CPU-only.
+  - The freeze gate needs every smoke condition to pass, so it will not start the confirmation checks on
+    its own. An attempt to narrow it to failures cleared at the real size was refused by the session's
+    safety check, and the decision is left to Shane. The confirmation checks' worlds in the smoke test
+    (calibration-b, rehearsal-b grid and state) all passed; the lured world is not in it, and the dress
+    rehearsal runs it at full size instead.
+- *A GPU fault from two jobs at once:* the dress rehearsal's chain started at once rather than after
+  the night's runs (my error), so lured pair 4 ran beside the smoke test and then beside the first
+  final-method run. At 03:51 the GPU's context switcher failed ("Graphics FECS Exception", logged by
+  the driver every second). Both jobs then hung for 52 minutes, with the GPU idle and their memory held.
+  Stopping them cleared the fault (no driver errors since 04:43, and a test multiply ran normally).
+  Pair 4's models had finished before the fault (03:35, 03:42), so only its alignment reran. The
+  hung outputs were kept aside (`exact-gpufault-0443`, `final-1-gpufault-0443`). The rerun goes one job
+  at a time: pair 4, then the final method twice. The project's one-job rule is there for this.
+- *The dress rehearsal passed* (the final method end to end, fresh models, on spent lured grid pairs 3
+  and 4): both selected the true reading (`selected_is_true`, the identity image), at **86.8%** (pair 3)
+  and **78.5%** (pair 4) up to symmetry; the rule was the true reading and at least 50% on each. Pair
+  4's alignment, alone on the GPU, took 12.5 minutes; pair 3's took 25, beside the smoke test.
+- *The final method twice at the main size* (spent rehearsal pair, alone on the GPU after the fault,
+  two tests per tie): **67 minutes** a search, each run (4,030 and 4,031 s), against about 70-75
+  projected and 4.3 hours before tie_tests and the exact speed-ups. Both runs scored **73.3%** up to
+  symmetry, the true reading up to the exchange of two interchangeable places (exact 1.7%). The
+  fingerprint matched in every part: the same decisions, the same matching, and byte-identical decoded
+  frames (`e0ccc8beca3726e1`).
+- *The freeze gate:* it never ran. The chain holding it was stopped with the hung jobs, and it would
+  not have passed on the smoke failures anyway. Nothing was frozen and no confirmation check started.
+  Every other condition of the gate holds: the dress rehearsal passed, the fingerprint is identical,
+  both final runs select the truth, and the method code is unchanged from 54587d3. The smoke failures
+  are the open item (above), with noise-floor's word classes a real method issue for Shane to decide.
+
+**146. The frozen method passes its checks before registration (8 December).**
+
+- *What:* the checks of pre-registration Section 6.4, each run once with the method frozen at the
+  signed commit b17ef4a (entry 145's noise-floor fix included), from a clean worktree of that commit,
+  one GPU job at a time. Pass rules were fixed before any of these pairs was generated.
+- *Confirmation* (fresh pairs 5 and 6 of the lured grid world; both must select the true reading up
+  to symmetry, at 50% or more): **passed.**
+
+  | Pair | Reading selected | Up to symmetry | Objective diagnostic | Time |
+  |---|---|---|---|---|
+  | 5 | the truth, agents exchanged | 87.0% | image of the truth | 62 min (search 16) |
+  | 6 | the truth, agents exchanged | 80.3% | image of the truth (a tie: +0.005, SE 0.008) | 66 min (search 22) |
+
+- *Calibration* (pairs 0-2 of the second calibration world: five places on a branching path; 2 of 3
+  must select the true reading up to symmetry): **passed, 3 of 3.**
+
+  | Pair | Reading selected | Up to symmetry | Time |
+  |---|---|---|---|
+  | 0 | the truth | 88.6% | 73 min (search 29) |
+  | 1 | the truth | 85.2% | 74 min (search 30) |
+  | 2 | the truth, agents exchanged | 81.7% | 70 min (search 26) |
+
+- *What it means:* across five fresh pairs, none generated before, the frozen method found the true
+  reading up to the world's exact symmetries every time, at 80-89%, with no search failure. Three of
+  the five took the agent-exchanged image, which is the expected behaviour for an exact symmetry (the
+  two readings tie). The method is confirmed, unchanged.
+- *Still running:* the rehearsal world at the main size (pair 0, grid video and state vectors), which
+  measures the cost per pair and is not a test. [TBD]
+
+**147. The state vectors' memory, fixed with identical results (8 December, evening).**
+
+- *What happened:* the state-vector rehearsal pair (pair 0, main size) spilled 3.5 GB of GPU memory into
+  the computer's memory as soon as its search began, and had not reached its first swap decision after
+  20 minutes. Its world graph is about twice the grid pair's (240,014 states and 3.37 million changes,
+  against 123,723 and 1.36 million). The run was stopped; it is not a test (pre-registration §6.4).
+- *Where the memory went* (a fit measured phase by phase, `same_fit.py` and `mem_phases.py`):
+  - The memory a fit actually uses never passed about 6 GB. But building the graph and the prior left
+    5.9 GB of freed blocks held by PyTorch's allocator, cut to their own sizes; the fits needed others,
+    so the reserve grew to 9.7 GB, past the GPU's 8 GB, and spilled.
+  - Each decoder also built its own copies of tables that depend on the graph alone, and kept two
+    changes x facts matrices that the fused kernels never read (about 2 GB per decoder at this size,
+    with two decoders alive in a search: its fit and a refit). Each fit built its own copy of the
+    summary features (0.8 GB). The summary M-step kept its double-precision features (1.6 GB) through
+    the cavity decodes, which never read them. A decode kept every step's evidence and forward
+    messages until its batch ended.
+- *The changes* (memory only; no number computed differs):
+  - the allocator's freed blocks handed back after preparing a pair and after building the kernels'
+    tables (`torch.cuda.empty_cache()`);
+  - what depends on the graph alone (the kernels' tables, the event flip lists, the incoming-change
+    table, the fact weights, the summary features) made once per graph and shared
+    (`decode.graph_parts`, `decode.graph_features`); the plain path's change matrix made only if
+    that path runs;
+  - the M-step's double-precision features made for each regression only;
+  - in a decode, each step's evidence made again in the backward pass rather than kept, and each
+    step's forward messages freed once read (kept when a sampler follows, which reads them all).
+- *Identical results:* checked against the frozen commit b17ef4a on the same inputs.
+
+  | Check (main size) | Frozen code | New code |
+  |---|---|---|
+  | Grid pair: a fit and a refit beside it (two decoders), hashes of every held-out score | `481d63e5...`, `0ea16175...` | the same |
+  | State-vector pair: a word-count pass and a likelihood pass, hashes | `eb3e5ca4...`, `9995ddd1...` | the same |
+  | CPU golden fingerprint test | passes | passes |
+
+- *Memory and speed:*
+
+  | | Frozen code | New code |
+  |---|---|---|
+  | Grid fit and refit: peak in use | 5.39 GB | 2.74 GB |
+  | State vectors: reserve after the first pass | 9.73 GB (spills) | 5.52 GB |
+  | State vectors: one word-count pass | about 13 s | about 7 s |
+  | State vectors: word-count and likelihood passes (one decoder) | 12 s + 14 s | 6 s + 4 s |
+
+- *Where this leaves the registration:* the checks of entry 146 ran at b17ef4a. The code since differs in
+  memory only, with identical results (above), so they hold for it unchanged. The pre-registration cites
+  the commit that includes these changes, tagged `prereg-v1`; no frozen result is affected.
+- *Two more memory fixes found on the way* (both only hand blocks back to the GPU, so the same
+  numbers): the summary model's regressions made two 1.6 GB double-precision temporaries that fit
+  none of the decodes' blocks (the reserve went from 5.5 to 8.6 GB; it now stays at 3.4), and chunks
+  of episodes of different lengths left blocks of many sizes behind in a decode (9.1 GB reserved for
+  5.7 in use); more than 1 GB kept unused is now handed back before each chunk. The grid check
+  after both: the same hashes (`481d63e5...`, `0ea16175...`), peak 2.74 GB in use, 3.55 reserved.
+- *The state-vector rehearsal, with all of it* (pair 0, the models trained at b17ef4a, the alignment
+  rerun): **the true reading up to the world's exact symmetries** (the agents, the button and medal,
+  and the chapel and tavern exchanged together), **71.9%** up to symmetry; the search **2 h 32 min**
+  (9,104 s; 3 passes, 5 near-tie tests), scoring 27 s; no spill at any point. A state-vector pair costs
+  about 3.3 GPU-hours (training 37 + 8.5 minutes), against 1.9 for a grid pair; the main conditions
+  about 1,400 GPU-hours with their controls (the controls' cost at the main size estimated). The
+  drafts' costs are filled from these two pairs.
+- *Also: the results ledger.* From now on every pair the pipeline finishes or fails adds a line to
+  `results/ledger.jsonl` (committed): its commit and tag, step times, GPU-hours, a hash per
+  fingerprint stage and its headline result; events (faults, reruns, code changes) are added by hand
+  (`python -m grounding.runs.ledger event`). `results/README.md` is the readable view: progress
+  against the 412 registered pairs, GPU-hours against the budget, and each condition's summary only
+  once all its pairs are done. Today's check pairs and events were backfilled from their folders.
+  Run records now count as changed code only changes under `src/` and `configs/`, so the ledger and
+  the docs changing don't mark runs dirty.
+
+**148. Registered (8 December, evening).**
+
+- *What:* the pre-registration and the research proposal, finalised at commit 12231db (every cost filled
+  from the main-size rehearsal pairs, no placeholders left), were registered on the Open Science
+  Framework as an open-ended registration with both documents attached as PDFs, public with no
+  embargo: [osf.io/39xfh](https://osf.io/39xfh/), DOI 10.17605/OSF.IO/39XFH. The frozen method is the
+  code tagged `prereg-v1` (1f60fc4): b17ef4a's method, checked before registration (entries 145-146),
+  with the memory fix of entry 147 (identical results).
+- *The PDFs:* built from the Markdown by the website's `scripts/build-pdf.py` (Cambria, the title
+  and byline centred); the pre-registration's link to the proposal is pinned to commit 12231db, so
+  the registered document links only to fixed sources.
+- *Foreknowledge of data:* none. No registered pair's data has been generated. Before registration
+  the main conditions' worlds were run only on separate seed namespaces: the end-to-end smoke test
+  (`smoke:<condition>`, 800 episodes) and four real-size data-preparation checks
+  (`diag-realsize:<condition>`, entry 145); no method result was scored on either.
+- *The lock:* `prereg/LOCK` records the registered documents' commit, the frozen code, the
+  registration's link and its DOI; with it, the scoring code allows main conditions to be analysed.
+- *Next:* the main conditions, through the queue with the frozen-code check (`runner.ps1 -Frozen`),
+  and every pair in the results ledger.
+

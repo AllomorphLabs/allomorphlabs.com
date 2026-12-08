@@ -9,7 +9,11 @@ export const IDEA_CIRCUITS = '/research/ideas/planted-circuits/'
 export const IDEA_LANGUAGE = '/research/ideas/undesigned-language/'
 export const LIT_REVIEW = `${PROJECT}literature/`
 export const PREREG = `${PROJECT}preregistration/`
-export const PROPOSAL_DOCX = '/proposals/predicting-the-limits-of-unsupervised-grounding.docx'
+export const PROPOSAL_PDF = '/proposals/predicting-the-limits-of-unsupervised-grounding.pdf'
+export const PREREG_PDF = '/proposals/predicting-the-limits-of-unsupervised-grounding-preregistration.pdf'
+// the registration on the Open Science Framework (8 December 2026)
+export const PREREG_OSF = 'https://osf.io/39xfh/'
+export const PREREG_DOI = '10.17605/OSF.IO/39XFH'
 
 /** A link to one entry of the research log. */
 export const logEntry = (n) => `${LOG}#entry-${n}`
@@ -23,6 +27,7 @@ export function docLink(href) {
   if (file === 'proposal.md') return `${PROPOSAL}${frag}`
   if (file === 'alignment-attempts.md') return `${LOG}${frag}`
   if (file === 'literature-review.md') return `${LIT_REVIEW}${frag}`
+  if (file === 'preregistration.md') return `${PREREG}${frag}`
   // Relative paths inside docs/ (bare file names, or subfolders such as literature/reports/) stay in docs/.
   const inDocs = !path.startsWith('../') && !path.startsWith('src/') && !path.startsWith('configs/') && !path.startsWith('scripts/')
   return `${REPO_URL}/blob/main/${inDocs ? 'docs/' : ''}${path.replace(/^\.\.\//, '')}${frag}`

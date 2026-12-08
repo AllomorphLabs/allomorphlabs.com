@@ -583,5 +583,160 @@
   "n": 117,
   "title": "The re-freeze: the sorted sampler fails its test; a second seed for the leading finalists (decision 37); confirmations and the calibration world",
   "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 118,
+  "title": "Three controls built and two mock-ups run: the scrambled world, grammar only, the zero-pair geometric baseline (at chance on tuning pair 1) and the cipher (every token right up to symmetry)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 119,
+  "title": "The calibration check: the frozen grid method on calibration pairs 0-2",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 120,
+  "title": "The cipher control, finished: a trigram model, held-out sentences, and every sentence right up to symmetry on both lured-world pairs",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 121,
+  "title": "The zero-pair geometric baseline is at chance on both tuning pairs, in every form tried, and is frozen",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 122,
+  "title": "The state-vector confirmation: the re-frozen method selects the true reading on lured pair 0 (65.8% up to symmetry)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 123,
+  "title": "Calibration pair 1 passes: the true reading up to an exact symmetry, 78.5%",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 124,
+  "title": "Overnight speed work on the main worlds' shapes: the speed options now cover them, a recorded-sampler bug is fixed, and the split step is what the main worlds can't afford",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 125,
+  "title": "The split step at the main worlds' size: flash pass, looser tolerance and a view cap; the rehearsal grid pair is spent",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 126,
+  "title": "An exact engine on the world's own graph: deciphering a matching exactly, with kind tying, interventional inverses and per-direction summary weights",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 127,
+  "title": "The cold start works: the mixture was frozen, and kind tying had two bugs. The matching contest, done on equal footing, ranks the truth first 8 of 8 times",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 128,
+  "title": "The glass, the search, and the engine in the package",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 129,
+  "title": "The event-aware summary, and what didn't stack with it (5 December)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 130,
+  "title": "The refits, how much fits vary, and exact EM (5-6 December)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 131,
+  "title": "The search end to end on both tuning pairs, with no truth in the method (6 December, night)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 132,
+  "title": "An annealed 24,000-step language model: not adopted (6 December)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 133,
+  "title": "The speed block, and the first end-to-end search on the main world (6 December)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 134,
+  "title": "The full method, timed: main in 53 minutes, and which labelling an exact symmetry gets (6 December, afternoon)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 135,
+  "title": "The open items settled: no lean, how far apart equally right readings fall, the swap prior, state vectors, and two reviews (6 December, afternoon and evening)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 136,
+  "title": "How far apart equally right and wrong readings fall, on all three development pairs; two scripts that disagree (6 December, night)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 137,
+  "title": "Two language models of the registered recipe differ by 11 points under the truth, and the prior is not noisy (6 December, night)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 138,
+  "title": "Why two scripts disagreed: a fit depended on what ran before it in the process; PyTorch's deterministic algorithms remove it, at no cost (7 December, night)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 139,
+  "title": "The prior's endings must follow their onsets in the corpus: both language models and both tuning pairs gain, the two models' gap narrows (7 December, night)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 140,
+  "title": "The development checks, and a flaw in the search they exposed: a pass's swaps are now applied together only if the combined reading wins a fit from scratch (7 December)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 141,
+  "title": "Recipe or seed: the language model's v5 recipe reads about 9 points worse than v4 on the main-size rehearsal pair; v4 registered (7 December)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 142,
+  "title": "The co-occurrence controls with the verified search, and H2's power (7 December)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 143,
+  "title": "The main-size rehearsal pipeline; a third v4 model reads like the v5 ones; GPU memory; exact speed-ups; settled ties (7 December, evening)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 144,
+  "title": "Where a main-size fit's time goes, exact speed-ups, length batching, and a busy processor (7 December, night)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 145,
+  "title": "A correction, and the night's checks before the freeze (8 December, early morning)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 146,
+  "title": "The frozen method passes its checks before registration (8 December)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 147,
+  "title": "The state vectors' memory, fixed with identical results (8 December, evening)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
+ },
+ {
+  "n": 148,
+  "title": "Registered (8 December, evening)",
+  "session": "Session 8: the frozen grid method on fresh pairs"
  }
 ]
